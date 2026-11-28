@@ -1,0 +1,14 @@
+#homeTimers{position:absolute;top:30px;right:30px;display:flex;flex-direction:column;align-items:stretch;gap:10px;z-index:1;max-width:min(320px,42%)}
+#view-home #homeTimers .stopwatch-widget{position:static;max-width:100%;margin:0}
+#homeCountdown{background:var(--bg-card);border:1px solid var(--border-color,#353840);color:var(--text-main);border-radius:var(--border-radius,16px);padding:12px 20px;text-align:center}
+#homeCountdown h2{font:600 .88rem/1.35 var(--font-family);margin:0 0 .4rem;overflow-wrap:anywhere}
+.home-units{display:flex;align-items:baseline;justify-content:center;gap:1rem}
+.home-unit{display:grid;gap:.1rem;justify-items:center}
+.home-unit b{font:800 clamp(20px,2.2vw,32px)/1.12 var(--font-family);font-variant-numeric:tabular-nums;font-feature-settings:"tnum";min-width:2ch}
+.home-unit span,#homeCountdown small{font-size:.74rem;color:var(--text-secondary)}
+.home-date-fields{padding:12px;display:grid;gap:12px}
+.home-date-fields label{display:grid;gap:.45rem;color:var(--text-secondary);font-size:.9rem}
+.home-date-fields input,.settings-language-search{font:inherit;color:var(--text-main);background:var(--bg-card);border:1px solid var(--border-color,#686b75);border-radius:10px;min-height:42px;padding:6px 10px;box-sizing:border-box;width:100%;min-width:0}
+#homeTimers[hidden],#homeTimers [hidden],.home-date-fields[hidden]{display:none!important}
+@media(max-width:760px),(pointer:coarse) and (max-width:1024px){#view-home #homeTimers{position:static;order:2;max-width:100%;width:100%;flex-shrink:0}#view-home #homeTimers .stopwatch-widget{box-sizing:border-box}}
+@media(min-width:761px) and (max-height:580px){#homeCountdown{padding:5px 14px}.home-unit b{font-size:20px}}

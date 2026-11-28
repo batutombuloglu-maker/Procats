@@ -1,0 +1,56 @@
+package com.procats.companion;
+
+import android.content.*;
+import org.json.*;
+import java.util.*;
+
+/** Private, durable device journal. Queues phone widget actions until the workspace opens. */
+public final class Store {
+ public static final String CHANGED="com.procats.companion.CHANGED";
+ private static final Object LOCK=new Object();
+ private final Context context;private final SharedPreferences prefs;
+ public Store(Context c){context=c.getApplicationContext();prefs=context.getSharedPreferences("procats_companion_v1",0);}
+ private JSONObject read(){try{return new JSONObject(prefs.getString("journal","{}"));}catch(JSONException e){return new JSONObject();}}
+ private void write(JSONObject state){write(state,prefs.edit());}
+ private void write(JSONObject state,SharedPreferences.Editor edit){Model.put(state,"sequence",state.optLong("sequence")+1);if(!edit.putString("journal",state.toString()).commit())throw new IllegalStateException("Device storage unavailable");}
+ public String bind(String account){synchronized(LOCK){
+  if(!account.matches("[a-f0-9]{64}"))throw new IllegalArgumentException("Account");JSONObject s=read();
+  if(!account.equals(s.optString("account"))){
+   SharedPreferences.Editor edit=prefs.edit();
+   if(!s.optString("account").isEmpty())edit.putString("held_"+s.optString("account"),Model.array(s,"queue").toString());
+   JSONArray pending;try{pending=new JSONArray(prefs.getString("held_"+account,"[]"));}catch(JSONException e){pending=new JSONArray();}
+   long seq=s.optLong("sequence");s=new JSONObject();Model.put(s,"sequence",seq);Model.put(s,"account",account);Model.put(s,"scope",UUID.randomUUID().toString());
+   for(int i=0;i<pending.length();i++)Model.put(pending.optJSONObject(i),"scope",s.optString("scope"));Model.put(s,"queue",pending);
+   edit.remove("held_"+account);write(s,edit);
+  }
+  return s.optString("scope");
+ }}
+ public void lock(){synchronized(LOCK){JSONObject old=read();SharedPreferences.Editor edit=prefs.edit();if(!old.optString("account").isEmpty())edit.putString("held_"+old.optString("account"),Model.array(old,"queue").toString());JSONObject s=new JSONObject();Model.put(s,"sequence",old.optLong("sequence"));write(s,edit);}changed();}
+ public void erase(){synchronized(LOCK){long seq=read().optLong("sequence");if(!prefs.edit().clear().commit())throw new IllegalStateException("Storage");JSONObject s=new JSONObject();Model.put(s,"sequence",seq);write(s);}changed();}
+ public void eraseAccount(String account){synchronized(LOCK){if(!account.matches("[a-f0-9]{64}"))throw new IllegalArgumentException("Account");if(!prefs.edit().remove("held_"+account).commit())throw new IllegalStateException("Storage");JSONObject current=read();if(account.equals(current.optString("account"))){JSONObject empty=new JSONObject();Model.put(empty,"sequence",current.optLong("sequence"));write(empty);}}changed();}
+ public JSONObject pending(){synchronized(LOCK){JSONObject s=read(),out=new JSONObject();Model.put(out,"scope",s.optString("scope"));Model.put(out,"operations",Model.array(s,"queue"));return out;}}
+ public void publish(String scope,JSONObject snapshot,JSONArray results){synchronized(LOCK){
+  Model.validateSnapshot(snapshot);JSONObject s=read();if(!scope.equals(s.optString("scope")))throw new IllegalStateException("Account changed");
+  Set<String> ack=new HashSet<>();for(int i=0;i<results.length();i++){JSONObject r=results.optJSONObject(i);if(r!=null){ack.add(r.optString("id"));if(!"applied".equals(r.optString("result")))Model.put(s,"issue",true);}}
+  JSONArray keep=new JSONArray(),q=Model.array(s,"queue");for(int i=0;i<q.length();i++)if(!ack.contains(q.optJSONObject(i).optString("id")))keep.put(q.opt(i));
+  Model.put(s,"queue",keep);Model.put(s,"snapshot",snapshot);write(s);
+ }changed();}
+ public JSONObject view(){synchronized(LOCK){JSONObject s=read();JSONObject v=Model.project(Model.object(s,"snapshot"),Model.array(s,"queue"));
+  Model.put(v,"scope",s.optString("scope"));Model.put(v,"sequence",s.optLong("sequence"));Model.put(v,"pending",Model.array(s,"queue").length());
+  Model.put(v,"issue",s.optBoolean("issue"));Model.put(v,"last",Model.object(s,"last"));Model.put(v,"seen",Model.array(s,"seen"));return v;
+ }}
+ public boolean act(String task,int after){JSONObject op=Model.operation(view(),task,after);if(op==null)return false;return accept(op);}
+ public boolean undo(){JSONObject v=view(),last=Model.object(v,"last");return Model.undoable(v,last)&&act(last.optString("task"),0);}
+ public boolean accept(JSONObject op){synchronized(LOCK){
+  JSONObject s=read();if(!Model.validOperation(op)||!op.optString("scope").equals(s.optString("scope")))return false;
+  JSONArray seen=Model.array(s,"seen");if(Model.contains(seen,op.optString("id")))return true;
+  String key="queue";JSONArray q=Model.array(s,key);for(int i=0;i<q.length();i++)if(op.optString("id").equals(q.optJSONObject(i).optString("id")))return true;
+  if(q.length()>=Model.MAX_QUEUE)return false;
+  JSONObject v=view(),t=Model.find(v,op.optString("task"));
+  boolean matches=t!=null&&op.optString("date").equals(v.optString("date"))&&t.optString("identity").equals(op.optString("identity"))&&t.optInt("status")==op.optInt("before");
+  if(!matches)return false;
+  q.put(Model.copy(op));Model.put(s,key,q);Model.put(s,"last",op);
+  seen.put(op.optString("id"));Model.put(s,"seen",Model.tail(seen,600));write(s);
+ }changed();return true;}
+ public void changed(){context.sendBroadcast(new Intent(CHANGED).setPackage(context.getPackageName()));}
+}
