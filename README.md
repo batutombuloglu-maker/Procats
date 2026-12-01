@@ -4,10 +4,12 @@ A study planner for web, Windows, and Android. Plan the week, time a practice ex
 
 ![The Procats study desk with a countdown, stopwatch and focus heatmap](docs/images/study-desk.jpg)
 
+Created by [Batu](https://github.com/batutombuloglu-maker).
+
 ## Inside the workspace
 
 - **Daily planner** — Schedule tasks, mark what you finished, and review progress by day.
-- **Study desk** — Set a countdown to an exam, time a session, and see the past month of activity.
+- **Study desk** — Set a countdown to an exam, time a session, and see the past month of activity. The event countdown updates every second. A different Turkish reflection appears each day, cycling through 50 entries.
 - **Free Plan** — Organize notes and longer writing into folders.
 - **Knowledge Collection** — Save a question and answer, group cards into collections, and revisit them.
 - **Android home screen widgets** — Check the next task or today's progress directly from your home screen.
@@ -16,7 +18,7 @@ A study planner for web, Windows, and Android. Plan the week, time a practice ex
 
 ## Use Procats
 
-Open the [web app](https://procats-ffba6.web.app) or see [releases](../../releases) for Android and Windows downloads. Guest mode keeps a workspace on the device. Sign in to sync your workspace across devices. Settings includes password reset, account deletion, and backup controls.
+Open the [web app](https://procats-ffba6.web.app) to start planning. The same workspace runs on Android and Windows. Guest mode keeps a workspace on the device. Sign in to sync your workspace across devices. Settings includes password reset, account deletion, and backup controls.
 
 ## Build locally
 
