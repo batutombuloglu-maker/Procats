@@ -37,8 +37,8 @@
     render();
   }
   function remaining(target, now) {
-    const minutes = Math.max(0, Math.ceil((target - now) / 60000));
-    return [Math.floor(minutes / 1440), Math.floor(minutes / 60) % 24, minutes % 60];
+    const seconds = Math.max(0, Math.ceil((target - now) / 1000));
+    return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
   }
   function localInput(timestamp) {
     if (!timestamp) return '';
@@ -62,15 +62,15 @@
     panel.querySelector('h2').textContent = value.name || words()[3];
     panel.querySelector('small').hidden = value.target > now;
     panel.querySelector('small').textContent = words()[5];
-    const trUnits = ['gün','saat','dk'];
+    const trUnits = ['gün','saat','dk','sn'];
     panel.querySelectorAll('.home-unit').forEach((node,i) => {
-      const unit = ['day','hour','minute'][i];
+      const unit = ['day','hour','minute','second'][i];
       const number = new Intl.NumberFormat(lang,{minimumIntegerDigits:i ? 2 : 1,useGrouping:false}).format(parts[i]);
       const text = new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short'}).formatToParts(parts[i]).find(p=>p.type==='unit')?.value || unit;
-      node.firstElementChild.textContent = number;
+      if (node.firstElementChild.textContent !== number) node.firstElementChild.textContent = number;
       node.lastElementChild.textContent = lang === 'tr' ? trUnits[i] : text;
     });
-    if (value.target > now) timeout = setTimeout(render,(value.target-now-1)%60000+1);
+    if (value.target > now) timeout = setTimeout(render,(value.target-now-1)%1000+1);
   }
   function settings(section,toggle) {
     const strings=words(), parent=section(strings[0]), value=read();

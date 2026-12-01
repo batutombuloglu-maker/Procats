@@ -307,134 +307,19 @@
             document.getElementById('themeMenu').style.display = 'none';
         }
                 // --- STOIC & PHILOSOPHICAL QUOTES
-        const allQuotes = [
-            "Zorluklar zihni eğitir, bedeni değil. | Difficulties strengthen the mind, as labor does the body. | Seneca",
-            "Kontrol edebileceklerine odaklan, edemediklerini bırak. | Focus on what you can control, let go of what you can't. | Epiktetos",
-            "Hayatımız, düşüncelerimizin eseridir. | Our life is what our thoughts make it. | Marcus Aurelius",
-            "Sadece bugünü yaşa. | Confine yourself to the present. | Marcus Aurelius",
-            "Öfke geçici bir çılgınlıktır. | Anger is a momentary madness. | Seneca",
-            "İnsanları olaylar değil, olaylar hakkındaki görüşleri rahatsız eder. | Men are disturbed not by things, but by the views which they take of things. | Epiktetos",
-            "Sana yanlış yapanlardan intikam almanın en iyi yolu, onlar gibi olmamaktır. | The best revenge is not to be like your enemy. | Marcus Aurelius",
-            "Değişim içeriden başlar. | Change begins from within. | Epiktetos",
-            "Hiçbir rüzgar, hangi limana gittiğini bilmeyen bir gemiye yardımcı olamaz. | If one does not know to which port one is sailing, no wind is favorable. | Seneca",
-            "Zorluklar, insanın kim olduğunu gösterir. | Difficulties show what men are. | Epiktetos",
-            "Bir gün öleceğimizi her gün hatırlamalıyız. | Remember that you must die. | Marcus Aurelius",
-            "Huzuru dış dünyada değil, kendi içimizde aramalıyız. | True happiness is to enjoy the present, without anxious dependence upon the future. | Seneca",
-            "Korkularımız, hayatımızdaki gerçek tehlikelerden çok daha fazladır. | We suffer more often in imagination than in reality. | Seneca",
-            "Zamanımız az değil, çoğunu boşa harcıyoruz. | It is not that we have a short time to live, but that we waste a lot of it. | Seneca",
-            "Açgözlülük, her zaman yoksulluk çeker. | Greed is poverty in abundance. | Seneca",
-            "Önce ne olmak istediğini kendine söyle, sonra gereğini yap. | First say to yourself what you would be; and then do what you have to do. | Epiktetos",
-            "Önemli olan ne yaşadığın değil, ona nasıl göğüs gerdiğindir. | It's not what happens to you, but how you react to it that matters. | Epiktetos",
-            "Sabır her şeydir. | Patience is all. | Zeno",
-            "Şans, hazırlıklı zihni sever. | Fortune favors the prepared mind. | Seneca",
-            "Hayat uzun değil, onu iyi kullanırsan yeterince uzundur. | Life is long if you know how to use it. | Seneca",
-            "Kendi zihnini kontrol etme gücüne sahipsin, dış olaylar üzerinde değil. | You have power over your mind - not outside events. Realize this, and you will find strength. | Marcus Aurelius",
-            "Gerçek zenginlik, az şeye ihtiyaç duymaktır. | True wealth is to have little and want less. | Epiktetos",
-            "Öfkeni yenemiyorsan, öfke seni yener. | Anger, if not restrained, is frequently more hurtful to us than the injury that provokes it. | Seneca",
-            "Bugün sahip olduğun şeylerin değerini bil, yarın geç olabilir. | Accept the things to which fate binds you, and love the people with whom fate brings you together. | Marcus Aurelius",
-            "Yalnızlık, zihnin arınma yeridir. | Solitude is a place of purification. | Seneca",
-            "Değiştiremeyeceğin şeyleri kabul etme cesaretine ve huzuruna sahip ol. | Grant me the serenity to accept the things I cannot change, courage to change the things I can, and wisdom to know the difference. | Epiktetos",
-            "Sahip oldukların için şükret, sahip olamadıkların için üzülme. | He is a wise man who does not grieve for the things which he has not, but rejoices for those which he has. | Epiktetos",
-            "Hayatın değeri uzunluğunda değil, kalitesindedir. | As is a tale, so is life: not how long it is, but how good it is, is what matters. | Seneca",
-            "İyi bir insanın nasıl olması gerektiği üzerine tartışmayı bırak, bir tane ol. | Waste no more time arguing what a good man should be. Be one. | Marcus Aurelius",
-            "Hiç kimse senin iznin olmadan seni aşağılayamaz. | You are as unhappy as you have convinced yourself you are. | Seneca",
-            "Seni rahatsız eden dış olaylar değil, onlara yüklediğin anlamdır. | If you are pained by any external thing, it is not this thing that disturbs you, but your own judgment about it. | Marcus Aurelius",
-            "Ölümden korkan biri, canlı bir insana yaraşır hiçbir şey yapamaz. | He who fears death will never do anything worthy of a man who is alive. | Seneca",
-            "Her gün küçük bir hayattır. | Each day is a little life. | Seneca",
-            "Felsefeni insanlara anlatma, onu yaşayarak göster. | Don't explain your philosophy. Embody it. | Epiktetos",
-            "Güçlü insan, kendi zihnini yönetebilen insandır. | A man is as wretched as he has convinced himself he is. | Seneca",
-            "Kötülüğe karşı en iyi savunma, düşmanına benzememektir. | The best way to avenge yourself is to not be like the enemy. | Marcus Aurelius",
-            "Hayat kısa, sanat sonsuzdur. | Life is short, art long. | Seneca",
-            "İçinde her zaman sığınabileceğin sakin bir sığınak vardır. | Within you is a stillness and a sanctuary to which you can retreat at any time. | Marcus Aurelius",
-            "Hatalarımı gösterene minnettar olurum, çünkü kimse gerçeğe zarar vererek zarar görmemiştir. | If anyone can refute me—show me I'm making a mistake—I'll gladly change. | Marcus Aurelius",
-            "Cehalet, tüm kötülüklerin köküdür. | Ignorance is the root and stem of all evil. | Epiktetos",
-            "Karakter kaderdir. | Character is higher than intellect. | Marcus Aurelius",
-            "Gelecek kaygısıyla bugünü mahvetme. | Never let the future disturb you. You will meet it with the same weapons of reason. | Marcus Aurelius",
-            "Huzur, zihnin doğru düzenlenmesinden başka bir şey değildir. | Tranquility is nothing else than the good ordering of the mind. | Marcus Aurelius",
-            "Önüne çıkan engeller, o an yapılan işin ta kendisidir; engel yolun kendisi olur. | The impediment to action advances action. What stands in the way becomes the way. | Marcus Aurelius",
-            "Zaman bir nehir, olayların şiddetli bir akışıdır. | Time is a river, a violent current of events. | Marcus Aurelius",
-            "Ruhun, düşüncelerinin rengine boyanır. | The soul becomes dyed with the color of thoughts. | Marcus Aurelius",
-            "Sen bu hayatta sadece bir oyuncusun, rolünü en iyi şekilde oyna. | Remember that you are an actor in a play, which is as the author chooses it to be. | Epiktetos",
-            "Sabah uyandığında nefes alabildiğin, düşünebildiğin için ne büyük bir ayrıcalık olduğunu düşün. | When you arise in the morning think of what a privilege it is to be alive, to think, to enjoy, to love. | Marcus Aurelius",
-            "Hiç kimse kendi iradesi dışında köleleştirilemez. | No man is free who is not master of himself. | Epiktetos",
-            "En iyi intikam, devasa bir başarıdır. | The best revenge is massive success. | Frank Sinatra",
-            "Acı çekmek kaçınılmazdır, acı çekmeyi seçmek ise sana kalmıştır. | Pain is inevitable, suffering is optional. | Haruki Murakami",
-            "Amacı olmayan bir zihin kendini kaybeder. | A mind without purpose will wander in dark places. | Anonim",
-            "Demir ateşte dövülür, insan zorlukla. | Iron is forged in fire, man in hardship. | Anonim",
-            "İnandığın yolda yalnız yürüsen de haklısın. | You are right even if you walk alone on the path you believe in. | Anonim",
-            "Kartallar yalnız uçar, kargalar sürüyle. | Eagles fly alone, crows fly in flocks. | Anonim",
-            "Rahatlık, başarının en büyük düşmanıdır. | Comfort is the enemy of achievement. | P.T. Barnum",
-            "Gideceğin yeri bilmiyorsan, vardığın yerin önemi yoktur. | If you don't know where you are going, any road will get you there. | Lewis Carroll",
-            "Karanlıkta bile bir adım atabilirsin. | Even in darkness, you can take a step forward. | Anonim",
-            "Kaybettiğinde değil, vazgeçtiğinde yenilirsin. | You don't lose when you fall, you lose when you give up. | Anonim",
-            "En karanlık an, şafağa en yakın olan andır. | The darkest hour is just before the dawn. | Thomas Fuller",
-            "Korku sadece zihnindedir. | Fear is only in your mind. | Anonim",
-            "Acı, zayıflığın vücudu terk etmesidir. | Pain is weakness leaving the body. | Chesty Puller",
-            "Hiçbir mazeret, başarının yerini tutamaz. | Excuses will always be there for you, opportunity won't. | Anonim",
-            "Düşüncelerini yönetemezsen, onlar seni yönetir. | If you don't manage your thoughts, they will manage you. | Anonim",
-            "Başarmak için önce inanmak gerekir. | To succeed, we must first believe that we can. | Nikos Kazantzakis",
-            "Yarını bekleme, yarına kimsenin senedi yok. | Do not boast about tomorrow, for you do not know what a day may bring. | Anonim",
-            "Kendi ışığına güvenen, başkasının parlamasından rahatsız olmaz. | Those who trust their own light are not bothered by the shining of others. | Victor Hugo",
-            "Fırtınanın gücü, ağacın köklerini derinleştirir. | The strength of the storm makes the roots of the tree go deeper. | Anonim",
-            "Ter, başarının gözyaşlarıdır. | Sweat is the tears of success. | Anonim",
-            "Mazeret üreten, çözüm üretemez. | He that is good for making excuses is seldom good for anything else. | Benjamin Franklin",
-            "Acıya katlan, o seni özgürleştirecek. | Endure the pain, it will set you free. | Anonim",
-            "Her kışın kalbinde titreyen bir ilkbahar vardır. | In the heart of every winter, a trembling spring lives. | Khalil Gibran",
-            "Yetenek sadece bir başlangıçtır, disiplin onu efsane yapar. | Talent is just a starting point, discipline makes it legendary. | Anonim",
-            "Büyük adamların hepsi yalnızdır. | All great men are alone. | Arthur Schopenhauer",
-            "Eğer uçamıyorsan koş, koşamıyorsan yürü, yürüyemiyorsan sürün ama asla durma. | If you can't fly then run, if you can't run then walk, if you can't walk then crawl, but whatever you do you have to keep moving forward. | Martin Luther King Jr.",
-            "Ne kadar sert düştüğün değil, ne kadar hızlı ayağa kalktığın önemlidir. | It's not how hard you fall, it's how fast you get up. | Anonim",
-            "Kader cesurlara güler. | Fortune favors the bold. | Virgil",
-            "Ateşten geçen bir daha yanmaz. | He who has passed through the fire will not burn again. | Anonim",
-            "Kendini yenen insan, dünyayı yener. | He who conquers himself conquers the world. | Laozi",
-            "Fırsatlar kapıyı çalmaz, sen kapıyı kırarsın. | Opportunities don't knock, you build a door. | Milton Berle",
-            "Zorluklar, yeteneklerin uyanması için lazımdır. | Difficulties are necessary to awaken talents. | Anonim",
-            "Gözünü hedeften ayırdığında, sadece engelleri görürsün. | You only see obstacles when you take your eyes off the goal. | Henry Ford",
-            "İmkansız sadece bir kelimedir. | Impossible is just a word. | Anonim",
-            "Sakin denizlerden yetenekli denizci çıkmaz. | A smooth sea never made a skilled sailor. | Franklin D. Roosevelt",
-            "En büyük zafer, düşmemek değil, her düştüğünde ayağa kalkmaktır. | The greatest glory in living lies not in never falling, but in rising every time we fall. | Nelson Mandela",
-            "Kendine inanmayan, başkalarını inandıramaz. | He who does not believe in himself cannot convince others. | Anonim",
-            "Karanlığı lanetleyeceğine bir mum yak. | It is better to light a candle than curse the darkness. | Eleanor Roosevelt",
-            "Bahaneler, başarısızlığın yapı taşlarıdır. | Excuses are the foundation of failure. | Anonim",
-            "Her şey göründüğünden daha zordur. | Everything is harder than it looks. | Murphy",
-            "Zirve her zaman yalnızdır. | The top is always lonely. | Anonim",
-            "Dün dündür, bugün ise yeni bir fırsat. | Yesterday is history, tomorrow is a mystery, today is a gift. | Bill Keane",
-            "Yüzüstü yere serilsen bile, hala ileriye doğru bakıyorsun. | Even if you fall on your face, you're still moving forward. | Victor Kiam",
-            "Eylem, tüm başarının temel anahtarıdır. | Action is the foundational key to all success. | Pablo Picasso",
-            "Bugünün acısı, yarının gücüdür. | The pain you feel today will be the strength you feel tomorrow. | Anonim",
-            "Çekiç ve örs arasında kalan, demir olmalıdır. | Between the hammer and the anvil, one must be iron. | Anonim",
-            "Güneşi istiyorsan, fırtınaya katlanacaksın. | If you want the rainbow, you gotta put up with the rain. | Dolly Parton",
-            "Her usta bir zamanlar acemiydi. | Every master was once a beginner. | Helen Hayes",
-            "Sessiz çalış, başarın gürültü yapsın. | Work hard in silence, let your success be your noise. | Frank Ocean",
-            "Yorulmak yok, sadece yenilenmek var. | There is no getting tired, only getting renewed. | Anonim",
-            "Vazgeçmeyen birini asla yenemezsin. | You just can't beat the person who never gives up. | Babe Ruth"
-        ];
-
-        let selectedQuoteIndex = null;
         let dailyQuoteTimer;
-        let dailyQuoteState;
         function loadRandomQuote() {
-            const extra = window.ProcatsQuotes?.added || [];
-            if (dailyQuoteState === undefined) { try { dailyQuoteState = JSON.parse(appStorage.getItem('procats_daily_quote_v1') || 'null'); } catch { dailyQuoteState = null; } }
-            const nextQuote = ProcatsDailyQuote.next(dailyQuoteState, allQuotes.length + extra.length,new Date(),[...allQuotes.map(q=>q.split(' | ')[0].normalize('NFKC').toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu,' ').trim()),...extra.map(q=>q.tr.normalize('NFKC').toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu,' ').trim())]);
-            if (nextQuote !== dailyQuoteState) { dailyQuoteState = nextQuote; appStorage.setItem('procats_daily_quote_v1', JSON.stringify(nextQuote)); }
-            selectedQuoteIndex = dailyQuoteState.index;
+            const quotes = window.ProcatsQuotes;
+            const key = 'procats_daily_quote_collection_202612';
+            let previous;
+            try { previous = JSON.parse(appStorage.getItem(key)); } catch {}
+            const today = ProcatsDailyQuote.next(previous, quotes.length, new Date(), quotes.map(q => q.text));
+            if (today !== previous) appStorage.setItem(key, JSON.stringify(today));
+            const {text, author} = quotes[today.index];
             clearTimeout(dailyQuoteTimer);
-            const midnight = new Date(); midnight.setHours(24, 0, 0, 30);
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 30);
             dailyQuoteTimer = setTimeout(loadRandomQuote, midnight.getTime() - Date.now());
-            let text, author;
-            if(selectedQuoteIndex<0){text=({tr:'Bugünün küçük adımına odaklan.',en:'Focus on one small step today.',de:'Konzentriere dich heute auf einen kleinen Schritt.'})[currentLang];author='Procats';}
-            else if (selectedQuoteIndex < allQuotes.length) {
-                const original = allQuotes[selectedQuoteIndex].split(' | ');
-                text = currentLang === 'tr' ? original[0] : currentLang === 'de' ? window.ProcatsQuotes.legacyDE[selectedQuoteIndex] : original[1];
-                author = original[2];
-                if (author === 'Anonim') author = {tr:'Anonim',en:'Anonymous',de:'Unbekannt'}[currentLang];
-                if (author === 'Epiktetos') author = {tr:'Epiktetos',en:'Epictetus',de:'Epiktet'}[currentLang];
-            } else {
-                const quote = extra[selectedQuoteIndex - allQuotes.length];
-                text = quote[currentLang];
-                author = quote.authorByLanguage?.[currentLang] || quote.author || {tr:'Stoacı düşünce · Procats',en:'Stoic reflection · Procats',de:'Stoischer Gedanke · Procats'}[currentLang];
-            }
             const container = document.getElementById('homeQuoteContainer');
             if (!container) return;
             container.replaceChildren();
