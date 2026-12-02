@@ -16,9 +16,9 @@ Created by [Batu](https://github.com/batutombuloglu-maker).
 
 ![The weekly planner in a fresh guest workspace](docs/images/planner.jpg)
 
-## Version 2.1.6
+## Version 2.1.7
 
-Open settings directly from the sidebar or use the globe to select one of 23 interface languages. The focus heatmap now shows seven levels of completed tasks. Encrypted backups also preserve the event countdown and daily reflection history.
+Settings descriptions now align with their headings on desktop and mobile, including right-to-left layouts.
 
 ## Use Procats
 

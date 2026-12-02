@@ -3,12 +3,12 @@
 #appSettings .experience-heading h2{flex:1;min-width:0;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
 .settings-back{width:44px;height:44px;flex:none;border:1px solid color-mix(in srgb,var(--text-main) 12%,transparent);border-radius:12px;background:var(--bg-card);color:var(--text-main);font:inherit;font-size:32px;cursor:pointer}
 .settings-category{padding:16px 0}
-.settings-category>span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.settings-category>span{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .settings-category strong{font-size:15px;font-weight:600;line-height:1.4}
 .settings-category small{font-size:12px;color:var(--text-secondary);line-height:1.5;font-weight:400}
 #appSettings .settings-section:first-child{margin-top:0}
 #appSettings .settings-action{line-height:1.5;overflow-wrap:anywhere;text-decoration:none}
-#appSettings .settings-action small{font-size:11px;color:var(--text-secondary);margin-left:auto;flex-shrink:0}
+#appSettings .settings-action>small{font-size:11px;color:var(--text-secondary);margin-inline-start:auto;flex-shrink:0}
 #appSettings .settings-action:disabled{opacity:.6;cursor:default}
 #appSettings .settings-action:disabled::after{display:none}
 #appSettings .settings-state{padding-top:14px}
@@ -59,10 +59,11 @@
  #obsSidebar .plan-controls{padding-bottom:8px}
 }
 #appSettings .settings-panel,#appSettings .settings-row>*,#appSettings .settings-section{min-width:0}
-#appSettings .settings-category span,#appSettings .settings-category small{text-align:start}
+#appSettings .settings-category>span{text-align:start}
+#appSettings .settings-category small{margin:0;max-width:none;text-align:inherit;line-height:1.5}
 #appSettings .settings-section{margin-block:16px}
 #appSettings .home-date-fields input{box-sizing:border-box;width:100%;min-width:0}
-#appSettings .settings-action small{max-width:48%;text-align:end;white-space:normal}
+#appSettings .settings-action>small{max-width:48%;text-align:end;white-space:normal}
 @media(max-width:480px){
  #appSettings .settings-row{align-items:stretch;flex-direction:column;gap:6px}
  #appSettings .settings-row select{width:100%;max-width:100%;min-height:44px}
