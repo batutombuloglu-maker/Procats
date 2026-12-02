@@ -108,7 +108,7 @@
   document.querySelector('#view-home .stopwatch-widget').dataset.mobileLabel=text('focus');
   document.getElementById('liveClockHome').dataset.mobileLabel=text('clock');
   document.getElementById('homeQuoteContainer').dataset.mobileLabel=text('reflection');
-  document.querySelector('.mobile-new-note').textContent='+ '+{tr:'Yeni sayfa',en:'New page',de:'Neue Seite'}[currentLang];
+  document.querySelector('.mobile-new-note').textContent='+ '+(t('btn_new_note')||'New note').replace(/^\+\s*/, '');
   const table=document.querySelector('.exam-input-table');
   for(const key of ['correct','wrong','blank'])table.style.setProperty('--mobile-'+key,JSON.stringify(t('exam_'+key)));
  };

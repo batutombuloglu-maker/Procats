@@ -40,6 +40,7 @@ function reconcile(){return ProcatsTimerAlerts.reconcile(ProcatsSync.getData().p
 function refresh(){
  const node=document.getElementById('settingsDeviceState');if(!node)return;
  const state=ProcatsSync.getState();node.textContent=state.status==='storage'?syncText('storage'):L(state.localSaved?'saved':'saving');
+ if(!window.PROCATS_DEMO){const cloud=document.getElementById('syncStatus')?.textContent;if(cloud)node.textContent+=' · '+cloud;}
 }
 function overview(){
  const hero=document.createElement('div');hero.className='settings-hero';const title=document.createElement('strong');title.textContent=window.PROCATS_DEMO?L('demo'):'Procats';
@@ -49,10 +50,10 @@ function overview(){
   const button=action(list,'',()=>show(page),'settings-category');button.dataset.settingsPage=page;
   const text=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=L(page);small.textContent=L(page+'Help');text.append(strong,small);button.append(text);
  }
- const footer=document.createElement('p');footer.className='settings-version';footer.textContent='Procats Studio · '+(window.PROCATS_PUBLISHER?.version||'2.1.5');body.append(footer);
+ const footer=document.createElement('p');footer.className='settings-version';footer.textContent='Procats Studio · '+(window.PROCATS_PUBLISHER?.version||'2.1.6');body.append(footer);
 }
-function appearance(){
- const language=section(L('language'));select(language,'settingsLanguage',L('language'),ProcatsLocale.options,currentLang,value=>{setLang(value);try{localStorage.setItem('procats-login-language',value);}catch{}show('appearance');});
+function languagePanel(){
+ const language=section(L('language'));select(language,'settingsLanguage',L('language'),ProcatsLocale.options,currentLang,value=>{setLang(value);try{localStorage.setItem('procats-login-language',value);}catch{}show(currentPage);});
  const picker=document.getElementById('settingsLanguage');
  const search=document.createElement('input');search.type='search';search.className='settings-language-search';
  search.placeholder=ProcatsLocale.phrase('Search',currentLang)+' · '+L('language');search.setAttribute('aria-label',search.placeholder);
@@ -62,10 +63,18 @@ function appearance(){
  function filterLanguages(){
    const term=fold(search.value.trim());
    const options=ProcatsLocale.options.map(([code,native])=>{const translated=names.of(code);return [code,native===translated?native:native+' · '+translated];});
-   const visible=options.filter(([code,label])=>code===currentLang||fold(code+' '+label).includes(term));
+   const visible=options.filter(([code,label])=>fold(code+' '+label).includes(term));
    picker.replaceChildren(...visible.map(([code,label])=>new Option(label,code)));picker.value=currentLang;
+   picker.disabled=!visible.length;
+   if (!visible.length) picker.add(new Option(({tr:'Dil bulunamadı',de:'Keine Treffer'})[currentLang]||'No matching languages',''));
+   else if (!visible.some(([code])=>code===currentLang)) {
+     const placeholder=new Option(L('language'),'');placeholder.disabled=true;picker.add(placeholder,0);picker.selectedIndex=0;
+   }
  }
  search.addEventListener('input',filterLanguages);filterLanguages();
+}
+function appearance(){
+ languagePanel();
  const themes=window.ProcatsThemes;if(!themes)return;
  for(const picture of [false,true]){
   const group=section(L(picture?'pictures':'palettes'));group.classList.add('settings-theme-grid');
@@ -85,13 +94,14 @@ function workspace(){
  if(window.ProcatsCompanionUI?.available){const devices=section('Ana ekran araçları');action(devices,'Ana ekran araçlarını ayarla',()=>{closeSettings();void window.ProcatsCompanionUI.open();});hint(devices,'Sıradaki görevi veya günün özetini telefonunun ana ekranına ekle.');}
  window.ProcatsHomeWidgets.settings(section,toggle);
  const workspace=section(L('workspace'));toggle(workspace,'settingsExams',L('exams'),prefs.get().examsVisible,value=>{prefs.set({examsVisible:value});apply();});hint(workspace,L('keep'));
+ if(!matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)').matches)return;
  const nav=section(L('navEdit'));action(nav,L('navEdit'),()=>{closeSettings();document.querySelector('.mobile-tabs [data-mobile-view="more"]')?.click();const editor=document.getElementById('navigationEditor');if(editor?.hidden)document.querySelector('.navigation-edit-toggle')?.click();});hint(nav,L('navHelp'));
  if(!matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)').matches)nav.querySelector('button').hidden=true;
 }
 async function updatePermissions(token){
  const status=await ProcatsTimerAlerts.status().catch(()=>({}));if(token!==renderToken)return;
  for(const key of ['notifications','exact','fullScreen']){
-  const node=document.querySelector('[data-permission-state="'+key+'"]');if(node)node.textContent=L(status[key]?'allowed':'required');
+  const node=document.querySelector('[data-permission-state="'+key+'"]');if(node && !node.closest('button').matches(':disabled'))node.textContent=typeof status[key]==='boolean'?L(status[key]?'allowed':'required'):'—';
  }
 }
 function notifications(){
@@ -115,7 +125,7 @@ function notifications(){
 function account(){
  const panel=section(L('account'));const state=document.createElement('p');state.id='settingsDeviceState';state.className='settings-state';state.setAttribute('role','status');panel.append(state);
  action(panel,L('sync'),()=>{closeSettings();procatsOpenSync();});if(!window.PROCATS_DEMO)action(panel,L('password'),()=>ProcatsAccount.resetPassword());
- action(panel,L('signout'),()=>showCustomConfirm(L('confirm'),()=>procatsSignOut()));action(panel,L('remove'),()=>{closeSettings();removeAccount();},'danger');hint(panel,window.PROCATS_DEMO?L('demo'):L('delay'));refresh();
+ action(panel,L('signout'),()=>showCustomConfirm(L('confirm'),()=>procatsSignOut()));action(panel,window.PROCATS_DEMO?({tr:'Bu cihazdaki misafir verilerini sil',de:'Gastdaten auf diesem Gerät löschen'}[currentLang]||'Delete guest data on this device'):L('remove'),()=>{closeSettings();removeAccount();},'danger');hint(panel,window.PROCATS_DEMO?L('demo'):L('delay'));refresh();
 }
 function webUrl(){try{const url=new URL(window.PROCATS_PUBLISHER?.siteUrl||'https://procats-example.web.app');return url.protocol==='https:'?url.href:'https://procats-example.web.app/';}catch{return 'https://procats-example.web.app/';}}
 function shareStatus(text){const node=document.getElementById('settingsShareStatus');if(node)node.textContent=text;}
@@ -146,7 +156,7 @@ function sharing(){
 function help(){
  const panel=section(L('help'));action(panel,L('tour'),()=>{closeSettings();ProcatsTour.start();});
 }
-const pages={appearance,workspace,notifications,account,share:sharing,help};
+const pages={language:languagePanel,appearance,workspace,notifications,account,share:sharing,help};
 function show(page=''){
  if(typeof page!=='string'||!pages[page])page='';
  if(!modal.classList.contains('active'))returnFocus=document.activeElement;
@@ -165,8 +175,10 @@ modal.addEventListener('keydown',event=>{
 });
 ProcatsUI.settings=show;ProcatsUI.settingsBack=()=>{if(modal.classList.contains('active')&&currentPage){show();return true;}return false;};
 document.getElementById('mobileSettings').onclick=()=>show();document.querySelector('[data-mobile-target="settings"]').onclick=()=>{document.getElementById('mobileMore').classList.remove('active');show();};
-const desktop=document.createElement('button');desktop.className='context-menu-item';desktop.type='button';desktop.textContent=L('settings');desktop.onclick=()=>show();document.getElementById('themeMenu').prepend(desktop);
+const desktop=document.getElementById('desktopLanguage');
+function languageLabel(){desktop.title=L('language');desktop.setAttribute('aria-label',desktop.title);}
+desktop.onclick=()=>show('language');languageLabel();
 window.addEventListener('procats-sync-status',refresh);window.addEventListener('appinstalled',()=>{window.procatsInstallPrompt=null;if(modal.classList.contains('active')&&currentPage==='share')show('share');});
 window.addEventListener('focus',()=>{if(modal.classList.contains('active')&&currentPage==='notifications')void updatePermissions(renderToken);});
-new MutationObserver(()=>{desktop.textContent=L('settings');apply();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(()=>{languageLabel();apply();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

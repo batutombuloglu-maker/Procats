@@ -47,6 +47,13 @@
   }
   function words() { return labels[document.documentElement.lang] || labels.en; }
   let timeout;
+  let formatterLang, digits, units;
+  function ensureFormats(lang) {
+    if(lang===formatterLang)return;
+    digits=[1,2].map(minimumIntegerDigits=>new Intl.NumberFormat(lang,{minimumIntegerDigits,useGrouping:false}));
+    units=['day','hour','minute','second'].map(unit=>new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short'}));
+    formatterLang=lang;
+  }
   function render() {
     clearTimeout(timeout);
     const panel = document.getElementById('homeCountdown');
@@ -55,8 +62,9 @@
     document.querySelector('#homeTimers .stopwatch-widget').hidden = !value.stopwatch;
     panel.hidden = !(value.countdown && value.target);
     document.getElementById('homeTimers').hidden = panel.hidden && !value.stopwatch;
-    if (panel.hidden || document.hidden) return;
+    if (panel.hidden || document.hidden || !document.getElementById('view-home').classList.contains('active')) return;
     const lang = document.documentElement.lang || 'en';
+    ensureFormats(lang);
     const now = Date.now();
     const parts = remaining(value.target, now);
     panel.querySelector('h2').textContent = value.name || words()[3];
@@ -65,8 +73,8 @@
     const trUnits = ['gün','saat','dk','sn'];
     panel.querySelectorAll('.home-unit').forEach((node,i) => {
       const unit = ['day','hour','minute','second'][i];
-      const number = new Intl.NumberFormat(lang,{minimumIntegerDigits:i ? 2 : 1,useGrouping:false}).format(parts[i]);
-      const text = new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short'}).formatToParts(parts[i]).find(p=>p.type==='unit')?.value || unit;
+      const number = digits[i?1:0].format(parts[i]);
+      const text = units[i].formatToParts(parts[i]).find(p=>p.type==='unit')?.value || unit;
       if (node.firstElementChild.textContent !== number) node.firstElementChild.textContent = number;
       node.lastElementChild.textContent = lang === 'tr' ? trUnits[i] : text;
     });
@@ -101,5 +109,6 @@
   window.addEventListener('storage',render);
   document.addEventListener('visibilitychange',render);
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(render).observe(document.getElementById('view-home'),{attributes:true,attributeFilter:['class']});
   render();
 })();

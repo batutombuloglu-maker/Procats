@@ -10,11 +10,15 @@ Created by [Batu](https://github.com/batutombuloglu-maker).
 
 - **Daily planner** — Schedule tasks, mark what you finished, and review progress by day.
 - **Study desk** — Set a countdown to an exam, time a session, and see the past month of activity. The event countdown updates every second. A different Turkish reflection appears each day, cycling through 50 entries.
-- **Free Plan** — Organize notes and longer writing into folders.
+- **Free Plan** — Search titles and text across all notes, switch to the folder tree, or move an open note to another folder. The phone layout switches between browsing and writing.
 - **Knowledge Collection** — Save a question and answer, group cards into collections, and revisit them.
 - **Android home screen widgets** — Check the next task or today's progress directly from your home screen.
 
 ![The weekly planner in a fresh guest workspace](docs/images/planner.jpg)
+
+## Version 2.1.6
+
+Open settings directly from the sidebar or use the globe to select one of 23 interface languages. The focus heatmap now shows seven levels of completed tasks. Encrypted backups also preserve the event countdown and daily reflection history.
 
 ## Use Procats
 

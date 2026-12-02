@@ -174,7 +174,7 @@
   let locked = false;
 
   const categoryFor = id => categories.find(category => category.id === id);
-  const mainCategory = card => categoryFor(card.collectionIds[0]) || categoryFor('facts');
+  const mainCategory = card => (selected !== 'all' && categoryFor(selected)) || categoryFor(card.collectionIds[0]) || categoryFor('facts');
 
   function element(tag, className, value = '') {
     const node = document.createElement(tag);
@@ -530,8 +530,10 @@
   search.addEventListener('input', renderCards);
   reviewButton.addEventListener('click', () => {
     reviewCards = [...visibleCards];
-    reviewIndex = 0;
-    showCard(reviewCards[0], true);
+    let resume;
+    try {resume=JSON.parse(window.procatsStorage.getItem('procats-review-position'));}catch{}
+    reviewIndex=resume?.category===selected && resume.query===search.value ? Math.max(0,reviewCards.findIndex(card=>card.id===resume.cardId)) : 0;
+    if(reviewCards.length)showCard(reviewCards[reviewIndex], true);
   });
   reveal.addEventListener('click', () => {
     cardBody.hidden = false;
@@ -542,6 +544,10 @@
   });
   next.addEventListener('click', () => {
     reviewIndex++;
+    try {
+      if(reviewIndex<reviewCards.length)window.procatsStorage.setItem('procats-review-position',JSON.stringify({category:selected,query:search.value,cardId:reviewCards[reviewIndex].id}));
+      else window.procatsStorage.removeItem('procats-review-position');
+    } catch {}
     if (reviewIndex === reviewCards.length) cardDialog.close();
     else showCard(reviewCards[reviewIndex], true);
   });

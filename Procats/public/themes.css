@@ -32,7 +32,6 @@ html[data-theme]:not([data-theme="default"]) .btn-status.btn-missed:hover,html[d
 html[data-theme]:not([data-theme="default"]) .settings-action.danger{color:var(--accent-danger)}
 html[data-theme]:not([data-theme="default"]) :is(.stopwatch-widget,.heatmap-widget,.task-card,.bookmark-card,.arch-card,.vault-container){box-shadow:0 5px 18px #0000000b}
 html[data-theme-tone="light"] .heat-box:not([class*="lvl-"]){background:color-mix(in srgb,var(--text-main) 10%,var(--bg-card))}
-html[data-theme-tone="light"] .heat-box.lvl-1{background:#9be9a8}html[data-theme-tone="light"] .heat-box.lvl-2{background:#40c463}html[data-theme-tone="light"] .heat-box.lvl-3{background:#30a14e}html[data-theme-tone="light"] .heat-box.lvl-4{background:#216e39}html[data-theme-tone="light"] .heat-box.lvl-5{background:#148f32;border-color:#1a4c2a;box-shadow:0 0 8px #148f3244}
 /* A single picture sits behind every workspace tab. Opaque reading surfaces keep content legible. */
 html[data-theme-art] .view-container{isolation:isolate}
 html[data-theme-art] .view-container::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--bg-main) 58%,transparent),color-mix(in srgb,var(--bg-main) 68%,transparent)),var(--theme-image);background-size:cover;background-position:var(--theme-position-desktop,center)}
@@ -57,3 +56,10 @@ html #view-tasks .task-card.completed .btn-status.btn-done{background:var(--stat
 html #view-tasks .task-card.missed .btn-status.btn-missed{background:var(--status-missed);color:var(--status-ink);font-weight:700}
 html .task-card.completed .task-title,html .task-card.missed .task-title{color:var(--text-main);opacity:1}
 @media(max-width:760px){html[data-theme-art] .view-container::before{background-position:var(--theme-position-mobile,center)}}
+html[data-theme-tone="light"] .heat-box.lvl-1{background:#d4edda;box-shadow:0 0 0px #d4edda88}
+html[data-theme-tone="light"] .heat-box.lvl-2{background:#b6e2bf;box-shadow:0 0 0px #b6e2bf88}
+html[data-theme-tone="light"] .heat-box.lvl-3{background:#85ce98;box-shadow:0 0 0px #85ce9888}
+html[data-theme-tone="light"] .heat-box.lvl-4{background:#5aba77;box-shadow:0 0 2px #5aba7788}
+html[data-theme-tone="light"] .heat-box.lvl-5{background:#38a561;box-shadow:0 0 4px #38a56188}
+html[data-theme-tone="light"] .heat-box.lvl-6{background:#258648;box-shadow:0 0 6px #25864888}
+html[data-theme-tone="light"] .heat-box.lvl-7{background:#148f32;box-shadow:0 0 8px #148f3288}

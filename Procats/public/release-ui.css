@@ -36,3 +36,36 @@
 #timerNotice .timer-notice-message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 #timerNotice button{font:inherit;font-size:13px;font-weight:600;min-height:44px;flex:none;padding:10px 13px;border-radius:11px;background:var(--accent-color);color:var(--theme-on-accent,#fff)}
 @media(max-width:360px){#appSettings .modal-content{padding-left:16px;padding-right:16px}.settings-category small{font-size:11px}.settings-theme-name{font-size:11px}.settings-theme-grid{gap:9px}#timerNotice{padding:12px;gap:9px}#timerNotice .timer-notice-icon{width:30px;height:34px}#timerNotice button{padding:9px}}
+
+#obsSidebar [hidden],#view-obsidian .plan-location[hidden]{display:none!important}
+#obsSidebar .plan-controls{display:grid;gap:9px;padding:4px 2px 12px;flex:none}
+.plan-controls input,.plan-location select{box-sizing:border-box;min-width:0;width:100%;font:inherit;color:var(--text-main);background:var(--bg-card);border:1px solid var(--theme-border,#45505d);border-radius:9px;padding:10px 12px}
+.plan-tabs{display:flex;gap:4px;background:var(--bg-main);padding:3px;border-radius:10px}
+.plan-tabs button{flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;min-height:36px;cursor:pointer}
+.plan-tabs button[aria-pressed=true]{background:var(--bg-card);color:var(--text-main);font-weight:700}
+#obsSidebar .plan-index{overflow:auto;min-height:0;flex:1}
+.plan-entry{display:flex;align-items:center;border-bottom:1px solid var(--theme-border,#45505d)}
+.plan-entry.selected{background:color-mix(in srgb,var(--accent-color) 12%,var(--bg-card));border-radius:9px}
+.plan-entry button{border:0;background:transparent;color:var(--text-main);font:inherit;cursor:pointer;text-align:start}
+.plan-open{min-width:0;flex:1;padding:12px 10px;display:grid;gap:4px}.plan-open strong,.plan-open small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-open small,.plan-empty,.plan-location{color:var(--text-secondary);font-size:12px}
+.plan-more{min-width:44px;min-height:44px;font-size:20px!important;text-align:center!important}
+.plan-location{display:flex;align-items:center;gap:10px;padding:6px clamp(12px,3vw,40px);background:var(--bg-card)}
+.plan-location select{width:auto;max-width:75%;font-size:13px;padding:8px}
+#obsSidebar .plan-add{display:block;min-height:44px;flex:none;color:var(--text-main);background:var(--bg-card);border:1px solid var(--theme-border,#45505d);border-radius:9px}
+#obsSidebar .mobile-new-note{display:none!important}
+@media(max-width:760px),(pointer:coarse) and (max-width:1024px){
+ #obsSidebar .plan-tabs button,#obsSidebar .plan-controls input{min-height:44px}
+ #obsSidebar .plan-controls{padding-bottom:8px}
+}
+#appSettings .settings-panel,#appSettings .settings-row>*,#appSettings .settings-section{min-width:0}
+#appSettings .settings-category span,#appSettings .settings-category small{text-align:start}
+#appSettings .settings-section{margin-block:16px}
+#appSettings .home-date-fields input{box-sizing:border-box;width:100%;min-width:0}
+#appSettings .settings-action small{max-width:48%;text-align:end;white-space:normal}
+@media(max-width:480px){
+ #appSettings .settings-row{align-items:stretch;flex-direction:column;gap:6px}
+ #appSettings .settings-row select{width:100%;max-width:100%;min-height:44px}
+ #appSettings .home-date-fields{display:grid;grid-template-columns:minmax(0,1fr)}
+ #appSettings .home-date-fields[hidden]{display:none}
+}

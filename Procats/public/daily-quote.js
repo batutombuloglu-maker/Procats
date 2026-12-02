@@ -10,7 +10,14 @@
   if(state?.version===1&&validDay(state.day)&&Number.isInteger(state.index)&&state.index>=0&&state.index<count&&number-dayNumber(state.day)<15)history.push([keys[state.index],state.day]);
   const selected=state?.selected??(state?.index>=0?keys[state.index]:null),index=keys.indexOf(selected);
   const samePool=state?.count===count&&Array.isArray(state.remaining)&&new Set(state.remaining).size===state.remaining.length&&state.remaining.every(i=>Number.isInteger(i)&&i>=0&&i<count);
-  if(state?.version===2&&samePool&&validDay(state.day)&&day<=state.day&&index===state.index)return state;
+  if(state?.version===2&&samePool&&validDay(state.day)&&index===state.index){
+    if(day===state.day)return state;
+    if(day<state.day){
+      const shift=number-dayNumber(state.day);
+      history=history.map(([key,previous])=>[key,new Date((dayNumber(previous)+shift)*86400000).toISOString().slice(0,10)]);
+      return {...state,day,history};
+    }
+  }
   let cycle=Number.isSafeInteger(state?.cycle)?state.cycle:Number(day.replaceAll('-','')),remaining=samePool?[...state.remaining]:shuffled(count,cycle);
   if(!remaining.length)remaining=shuffled(count,++cycle);
   const blocked=new Set(history.map(([key])=>key));let position=remaining.findIndex(i=>!blocked.has(keys[i]));

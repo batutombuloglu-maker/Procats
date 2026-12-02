@@ -74,12 +74,13 @@
         .heat-box { width: 18px; height: 18px; border-radius: 4px; background-color: #1a1a1c; transition: 0.2s; cursor: pointer;}
         [data-theme="light"] .heat-box { background-color: #ebedf0; }
         .heat-box:hover { transform: scale(1.2); }
-        .heat-box.lvl-1 { background-color: #0e4429; } [data-theme="light"] .heat-box.lvl-1 { background-color: #9be9a8; }
-        .heat-box.lvl-2 { background-color: #006d32; } [data-theme="light"] .heat-box.lvl-2 { background-color: #40c463; }
-        .heat-box.lvl-3 { background-color: #26a641; box-shadow: 0 0 5px rgba(38, 166, 65, 0.5); } [data-theme="light"] .heat-box.lvl-3 { background-color: #30a14e; }
-        .heat-box.lvl-4 { background-color: #39d353; box-shadow: 0 0 12px rgba(57, 211, 83, 0.8); } [data-theme="light"] .heat-box.lvl-4 { background-color: #216e39; }
-        .heat-box.lvl-5 { background-color: #3fff00; box-shadow: 0 0 15px #3fff00, 0 0 30px #3fff00; transform: scale(1.1); z-index: 10; position: relative; border: 1px solid #fff;} 
-        [data-theme="light"] .heat-box.lvl-5 { background-color: #148f32; box-shadow: 0 0 15px rgba(20,143,50,0.8), 0 0 30px rgba(20,143,50,0.6); border: 1px solid #000; }
+        .heat-box.lvl-1 {background-color:#12452f;} [data-theme="light"] .heat-box.lvl-1 {background-color:#d4edda;box-shadow:0 0 0px #d4edda88}
+        .heat-box.lvl-2 {background-color:#15653d;} [data-theme="light"] .heat-box.lvl-2 {background-color:#b6e2bf;box-shadow:0 0 0px #b6e2bf88}
+        .heat-box.lvl-3 {background-color:#198342;} [data-theme="light"] .heat-box.lvl-3 {background-color:#85ce98;box-shadow:0 0 0px #85ce9888}
+        .heat-box.lvl-4 {background-color:#23a247;box-shadow:0 0 6px #23a24788;} [data-theme="light"] .heat-box.lvl-4 {background-color:#5aba77;box-shadow:0 0 2px #5aba7788}
+        .heat-box.lvl-5 {background-color:#34bc47;box-shadow:0 0 7.5px #34bc4788;} [data-theme="light"] .heat-box.lvl-5 {background-color:#38a561;box-shadow:0 0 4px #38a56188}
+        .heat-box.lvl-6 {background-color:#40d843;box-shadow:0 0 9px #40d84388;} [data-theme="light"] .heat-box.lvl-6 {background-color:#258648;box-shadow:0 0 6px #25864888}
+        .heat-box.lvl-7 {background-color:#3fff00;box-shadow:0 0 15px #3fff00,0 0 30px #3fff00;border:1px solid #fff;} [data-theme="light"] .heat-box.lvl-7 {background-color:#148f32;box-shadow:0 0 8px #148f3288}
         .heat-box.exempt { border: 2px dashed var(--accent-danger); box-sizing: border-box; } /* Exempt Box Style */
 
         /* --- VIEW 2: TASKS & FOLDERS / AUFGABEN & ORDNER --- */
@@ -401,8 +402,8 @@
         #syncStatus{position:fixed;bottom:8px;right:16px;z-index:60;max-width:calc(100vw - 88px);border:0;border-radius:8px;background:var(--bg-card);color:var(--text-secondary);font-size:12px;padding:5px 9px;cursor:pointer}
         #syncModal .modal-actions{flex-wrap:wrap}#syncModal p{line-height:1.6;margin:14px 0}#syncModal button{font-size:14px}#syncAccount{overflow-wrap:anywhere}
     </style>
-<link rel="stylesheet" href="/mobile.css?v=2.1.5">
-<link rel="stylesheet" href="/account.css?v=2.1.5"><link rel="stylesheet" href="/weekly-summary.css?v=2.1.5">
+<link rel="stylesheet" href="/mobile.css?v=2.1.6">
+<link rel="stylesheet" href="/account.css?v=2.1.6"><link rel="stylesheet" href="/weekly-summary.css?v=2.1.6">
 <link rel="stylesheet" href="/experience.css">
 <link rel="stylesheet" href="/release.css">
 <link rel="stylesheet" href="/upgrade.css">
@@ -438,6 +439,7 @@
         </div>
         <div class="nav-bottom">
             <button type="button" class="nav-item" data-action-click="switchView('vault')" title="Veri Kasası" aria-label="Veri Kasası"><svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg></button>
+            <button type="button" class="nav-item" id="desktopLanguage" aria-label="Dil" title="Dil"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
             <button type="button" class="nav-item" data-action-click="toggleThemeMenu(event)" title="Ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
         </div>
     </nav>

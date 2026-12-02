@@ -32,6 +32,15 @@
         const isTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
         const isDateKey = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
         function validData(key, value) {
+            if (key === 'procats-home-widgets-v1') return isRecord(value) && typeof value.countdown==='boolean' && typeof value.stopwatch==='boolean' && typeof value.name==='string' && value.name.length<=100 && Number.isSafeInteger(value.target) && Math.abs(value.target)<8640000000000000;
+            if (key === 'procats_daily_quote_collection_202612') {
+                if (!isRecord(value) || value.version!==2 || !isDateKey(value.day) || !Number.isSafeInteger(value.cycle)) return false;
+                const count=value.count;
+                return Number.isInteger(count) && count>0 && count<=10000 && Number.isInteger(value.index) && value.index>=-1 && value.index<count &&
+                    (value.selected===null || typeof value.selected==='string') && Array.isArray(value.remaining) && value.remaining.length<=count &&
+                    value.remaining.every(n=>Number.isInteger(n)&&n>=0&&n<count) && new Set(value.remaining).size===value.remaining.length &&
+                    Array.isArray(value.history) && value.history.length<=count+15 && value.history.every(row=>Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&isDateKey(row[1]));
+            }
             if (key === 'procats_activity_v1') return ProcatsActivity.valid(value);
             if (key === 'procats_lists_v1') return ProcatsListsCore.valid(value);
             if (key === 'procats_knowledge_v1') {try{return !!ProcatsKnowledgeCore.check(value);}catch{return false;}}
@@ -315,7 +324,7 @@
             try { previous = JSON.parse(appStorage.getItem(key)); } catch {}
             const today = ProcatsDailyQuote.next(previous, quotes.length, new Date(), quotes.map(q => q.text));
             if (today !== previous) appStorage.setItem(key, JSON.stringify(today));
-            const {text, author} = quotes[today.index];
+            const {text, author} = quotes[today.index] || quotes[0];
             clearTimeout(dailyQuoteTimer);
             const midnight = new Date();
             midnight.setHours(24, 0, 0, 30);
@@ -365,7 +374,7 @@
         }
                 function loadTheme() { const savedTheme = appStorage.getItem('procats_theme') || 'default'; document.documentElement.setAttribute('data-theme', savedTheme); }
         function setTheme(theme) { document.documentElement.setAttribute('data-theme', theme); appStorage.setItem('procats_theme', theme); document.getElementById('themeMenu').style.display = 'none'; }
-        function toggleThemeMenu(e) { e.stopPropagation(); const menu = document.getElementById('themeMenu'); menu.style.display = menu.style.display === 'block' ? 'none' : 'block'; }
+        function toggleThemeMenu(e) { e.stopPropagation(); window.ProcatsUI.settings(); }
         function switchView(viewId) {
             const view = document.getElementById('view-' + viewId); if (!view) return;
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v === view));
@@ -421,12 +430,7 @@
             for(let i = 0; i < 30; i++) {
                 const d = new Date(todayDate); d.setDate(d.getDate() - i); const dateStr = localDate(d); const count = activityData[dateStr] || 0;
                 
-                let lvl = 0; 
-                if(count >= 20) lvl = 5; 
-                else if(count >= 18) lvl = 4; 
-                else if(count >= 10) lvl = 3; 
-                else if(count >= 4) lvl = 2; 
-                else if(count >= 1) lvl = 1;
+                const lvl = [1, 2, 5, 7, 8, 10, 12].filter(limit => count >= limit).length;
                 
                 const box = document.createElement('div'); 
                 box.className = lvl > 0 ? `heat-box lvl-${lvl}` : 'heat-box';
@@ -563,12 +567,11 @@
         let activeObsFolderId = null; let activeObsNoteId = null; let editingObsId = null;
 
         function renderObsidian() {
-            saveObsData();
             const list = document.getElementById('obsList'); if(!list) return; list.innerHTML = ''; 
             obsFolders.forEach(folder => {
                 const folderGroup = document.createElement('div'); folderGroup.className = `folder-group ${folder.expanded ? 'open' : ''}`;
                 const header = document.createElement('div'); header.className = 'folder-header';
-                header.addEventListener('click', (e) => { if(!e.target.classList.contains('three-dots')) { folder.expanded = !folder.expanded; renderObsidian(); saveObsData(); } });
+                header.addEventListener('click', (e) => { if(!e.target.classList.contains('three-dots')) { folder.expanded = !folder.expanded; saveObsData(); renderObsidian(); } });
                 header.innerHTML = `<div class="folder-left"><span class="folder-arrow">▶</span> <span class="icon">📁</span> ${escapeHtml(folder.name)}</div><div class="three-dots" data-action-click="handleObsFolderMenu(event, ${folder.id})">⋮</div>`;
                 folderGroup.appendChild(header);
 
@@ -608,14 +611,14 @@
                 showCustomConfirm(t('alert_del_folder'), () => { 
                     obsNotes = obsNotes.filter(n => n.folderId !== activeObsFolderId); 
                     obsFolders = obsFolders.filter(f => f.id !== activeObsFolderId);
-                    activeObsFolderId = null; renderObsidian(); renderObsEditor(); 
+                    saveObsData(); activeObsFolderId = null; renderObsidian(); renderObsEditor(); 
                 }); 
             }
         }
         function saveObsNote() { const name = document.getElementById('mObsNoteTitle').value.trim(); if(!name) return;const next=editingObsId?obsNotes.map(n=>n.id===editingObsId?{...n,name}:n):[...obsNotes,{id:createId(),name,folderId:activeObsFolderId,content:''}];if(!commitAppSections({procats_obs_notes:next}))return;obsNotes=next;editingObsId=null;closeModal('obsNoteModal');renderObsidian();renderObsEditor(); }
         function obsActionNote(action) {
             if(action === 'rename') { editingObsId = activeObsNoteId; document.getElementById('mObsNoteTitle').value = obsNotes.find(n=>n.id===activeObsNoteId).name; openModal('obsNoteModal', null, true); }
-            else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { obsNotes = obsNotes.filter(n=>n.id!==activeObsNoteId); activeObsNoteId=null; renderObsEditor(); renderObsidian(); }); }
+            else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { obsNotes = obsNotes.filter(n=>n.id!==activeObsNoteId); saveObsData(); activeObsNoteId=null; renderObsEditor(); renderObsidian(); }); }
         }
         function renderObsEditor() {
             const header = document.getElementById('obsEditorHeader'); const area = document.getElementById('obsEditorArea'); const empty = document.getElementById('obsEmptyState');
@@ -725,7 +728,7 @@
         const backupJSONKeys = [
             'procats_folders', 'yks_v3_days', 'yks_v3_tasks', 'yks_v5_notes', 'yks_v6_activity', 'procats_activity_v1',
             'yks_v7_bookmarks', 'yks_v8_archives', 'procats_obs_folders', 'procats_obs_notes',
-            'procats_reminders', 'procats_sw', 'procats_timer', 'procats_exams_v1', 'procats_exam_selection_v1', 'procats_lists_v1', 'procats_knowledge_v1', 'procats_navigation_v1', 'procats-device-settings-v1'
+            'procats_reminders', 'procats_sw', 'procats_timer', 'procats_exams_v1', 'procats_exam_selection_v1', 'procats_lists_v1', 'procats_knowledge_v1', 'procats_navigation_v1', 'procats-device-settings-v1', 'procats-home-widgets-v1', 'procats_daily_quote_collection_202612'
         ];
         const backupTextKeys = ['procats_theme', 'procats_lang', 'yks_v3_sidebarWidth', 'procats_obs_sidebarWidth'];
         function createBackupData() {
@@ -743,7 +746,7 @@
             };
             const data = {format: 'procats', version: 2, exportDate: new Date().toISOString()};
             backupJSONKeys.forEach(key => {
-                data[key] = blockedStorageKeys.has(key) ? appStorage.getItem(key) : JSON.stringify(snapshot[key]);
+                data[key] = blockedStorageKeys.has(key) || !Object.hasOwn(snapshot,key) ? appStorage.getItem(key) : JSON.stringify(snapshot[key]);
             });
             backupTextKeys.forEach(key => { data[key] = appStorage.getItem(key); });
             return data;

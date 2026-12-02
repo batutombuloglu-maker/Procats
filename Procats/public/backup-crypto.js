@@ -7,9 +7,12 @@ const aad=encoder.encode('Procats encrypted backup v1');
 export async function encryptBackup(data,password){
  if(typeof password!=='string'||password.length<12||password.length>256)throw Error('backup-password');
  const plain=encoder.encode(JSON.stringify(data));
+ if(4*Math.ceil((plain.length+16)/3)>limits.fileBytes)throw Error('backup-size');
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},await key(password,salt,'encrypt'),plain);
- return {format:'procats-encrypted',version:1,kdf:'PBKDF2-SHA256',iterations,cipher:'AES-256-GCM',salt:encode(salt),iv:encode(iv),data:encode(cipher)};
+ const envelope={format:'procats-encrypted',version:1,kdf:'PBKDF2-SHA256',iterations,cipher:'AES-256-GCM',salt:encode(salt),iv:encode(iv),data:encode(cipher)};
+ if(JSON.stringify(envelope).length>limits.fileBytes)throw Error('backup-size');
+ return envelope;
 }
 export async function decryptBackup(envelope,password){
  if(!envelope||envelope.format!=='procats-encrypted'||envelope.version!==1||envelope.iterations!==iterations||envelope.kdf!=='PBKDF2-SHA256'||envelope.cipher!=='AES-256-GCM'||typeof password!=='string'||password.length>256)throw Error('backup-invalid');
