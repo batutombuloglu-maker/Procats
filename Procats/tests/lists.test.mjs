@@ -37,9 +37,9 @@ test('independent offline item edits merge without losing either device changes'
  assert.deepEqual(phone.store.get()[0].items,[{id:11,title:'Temel kavramlar',completed:true},{id:12,title:'Basamak değeri',completed:false}]);assert.equal(pc.store.getState().conflict,false);
  await phone.store.stop();await pc.store.stop();
 });
-test('same-field conflicts survive reload and resolve with the selected version',async()=>{
- const server=backend(),a=instance(server),b=instance(server);a.store.commit(sample());await a.store.sync();await b.store.sync();a.store.commit(C.update(a.store.get(),{type:'rename-list',listId:1,title:'Telefon'}));b.store.commit(C.update(b.store.get(),{type:'rename-list',listId:1,title:'Bilgisayar'}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,true);
- await b.store.stop();const reopened=instance(server,b.raw);assert.equal(reopened.store.getState().conflict,true);await reopened.store.resolve('local');await a.store.sync();assert.equal(a.store.get()[0].title,'Bilgisayar');assert.equal(reopened.store.getState().pending,false);await a.store.stop();await reopened.store.stop();
+test('same-field conflicts survive reload and converge with a recovery copy',async()=>{
+ const server=backend(),a=instance(server),b=instance(server);a.store.commit(sample());await a.store.sync();await b.store.sync();a.store.commit(C.update(a.store.get(),{type:'rename-list',listId:1,title:'Telefon'}));b.store.commit(C.update(b.store.get(),{type:'rename-list',listId:1,title:'Bilgisayar'}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,false);
+ await b.store.stop();const reopened=instance(server,b.raw);assert.equal(reopened.store.getState().conflict,false);assert.ok(JSON.parse(reopened.raw.get(C.metaKey)).recovery);await a.store.sync();assert.equal(a.store.get()[0].title,'Bilgisayar');assert.equal(reopened.store.getState().pending,false);await a.store.stop();await reopened.store.stop();
 });
 test('offline edits survive reopening and cannot be discarded by sign-out',async()=>{
  const server=backend();server.offline(true);const a=instance(server);a.store.commit(sample());await a.store.sync();assert.equal(a.store.getState().status,'offline');await assert.rejects(a.store.beforeExit(),{code:'pending-records'});await a.store.stop();const reopened=instance(server,a.raw);assert.deepEqual(reopened.store.get(),sample());server.offline(false);await reopened.store.sync();await reopened.store.beforeExit();await reopened.store.stop();
@@ -75,9 +75,9 @@ test('order and completion from different devices merge and survive reload',asyn
  await b.store.sync();await a.store.sync();await b.store.sync();assert.deepEqual(C.orderedItems(b.store.get()[0]).map(i=>i.id),[12,11]);assert.equal(b.store.get()[0].items[0].completed,true);
  await a.store.stop();await b.store.stop();const reopened=instance(server,b.raw);assert.deepEqual(C.orderedItems(reopened.store.get()[0]).map(i=>i.id),[12,11]);await reopened.store.stop();
 });
-test('simultaneous reorders require a choice instead of silently losing a change',async()=>{
+test('simultaneous reorders converge with a recovery copy',async()=>{
  const server=backend(),a=instance(server),b=instance(server);a.store.commit(C.update(sample(),{type:'add-item',listId:1,id:13,title:'Üçüncü'}));await a.store.sync();await b.store.sync();
- a.store.commit(C.update(a.store.get(),{type:'reorder-items',listId:1,ids:[12,11,13]}));b.store.commit(C.update(b.store.get(),{type:'reorder-items',listId:1,ids:[13,11,12]}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,true);await b.store.resolve('local');await a.store.sync();assert.deepEqual(C.orderedItems(a.store.get()[0]).map(i=>i.id),[13,11,12]);await a.store.stop();await b.store.stop();
+ a.store.commit(C.update(a.store.get(),{type:'reorder-items',listId:1,ids:[12,11,13]}));b.store.commit(C.update(b.store.get(),{type:'reorder-items',listId:1,ids:[13,11,12]}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,false);assert.ok(JSON.parse(b.raw.get(C.metaKey)).recovery);await a.store.sync();assert.deepEqual(C.orderedItems(a.store.get()[0]).map(i=>i.id),[13,11,12]);await a.store.stop();await b.store.stop();
 });
 test('recovering a second tab retains independent unsynced list edits',async()=>{
  const server=backend(),old=instance(server);old.store.commit(sample());await old.store.sync();

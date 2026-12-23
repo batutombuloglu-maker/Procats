@@ -1,3 +1,4 @@
+import {startReview} from './review-plan.js';
 import * as appSDK from 'firebase/app';
 import * as authSDK from 'firebase/auth';
 import * as firestoreSDK from 'firebase/firestore';
@@ -118,16 +119,16 @@ async function openWorkspace(user,demo=false){
   window.addEventListener('focus',syncSidecars);
   document.addEventListener('visibilitychange',syncSidecars);
   if(!window.procatsStorage.getItem('procats_lang'))window.procatsStorage.setItem('procats_lang',language);
-  await loadScript('/quotes.js');await loadScript('/daily-quote.js');await loadScript('/planning-core.js');await loadScript('/calendar-core.js');await loadScript('/navigation.js');await loadScript('/exams-data.js');await loadScript('/app.js');await loadScript('/exams.js');await loadScript('/themes.js');await loadScript('/sync-ui.js?v=2.1.7');await loadScript('/weekly-summary.js?v=2.1.7');await loadScript('/mobile.js?v=2.1.7');await loadScript('/experience.js');await loadScript('/release-ui.js');window.renderHeatmap?.();await loadScript('/calendar.js');await loadScript('/task-touch.js');await loadScript('/free-plan-mobile.js');await loadScript('/tour.js');await loadScript('/resources-core.js');await loadScript('/theme-colors.js');await loadScript('/resources.js');await loadScript('/custom-themes.js');await loadScript('/lists.js');await loadScript('/lists-drag.js');await loadScript('/timer-views-core.js');await loadScript('/timer-views.js');await loadScript('/collection.js');
-  await window.ProcatsTimerClockReady;window.procatsInitialize();await window.ProcatsCustomThemes.ready();await window.procatsInitializeSyncUI();window.ProcatsListsStore.start();window.ProcatsLegacyArchive.start();
+  await loadScript('/quotes.js');await loadScript('/daily-quote.js');await loadScript('/planning-core.js');await loadScript('/calendar-core.js');await loadScript('/navigation.js');await loadScript('/exams-data.js');await loadScript('/app.js');await loadScript('/exams.js');await loadScript('/themes.js');await loadScript('/sync-ui.js?v=2.1.8');await loadScript('/weekly-summary.js?v=2.1.8');await loadScript('/mobile.js?v=2.1.8');await loadScript('/experience.js');await loadScript('/release-ui.js');window.renderHeatmap?.();await loadScript('/calendar.js');await loadScript('/task-touch.js');await loadScript('/free-plan-mobile.js');await loadScript('/tour.js');await loadScript('/resources-core.js');await loadScript('/theme-colors.js');await loadScript('/resources.js');await loadScript('/custom-themes.js');await loadScript('/lists.js');await loadScript('/lists-drag.js');await loadScript('/timer-views-core.js');await loadScript('/timer-views.js');await loadScript('/collection.js');
+  await window.ProcatsTimerClockReady;window.procatsInitialize();await window.ProcatsCustomThemes.ready();await window.procatsInitializeSyncUI();window.ProcatsListsStore.start();window.ProcatsLegacyArchive.start();startReview(window.ProcatsLegacyArchive,user.uid);
   window.dispatchEvent(new CustomEvent('procats-sync-status'));
   await startCompanion(user.uid).catch(()=>{});
   appLoaded=true;clearTimeout(window.procatsBootTimer);document.body.classList.remove('auth-locked');root.replaceChildren();window.ProcatsWelcome?.start();void window.ProcatsResources.ready();void window.ProcatsTimerAlerts?.resume();
- }catch(error){if(!demo&&error.code==='permission-denied'&&await isDeletionPending(firestoreSDK,window.ProcatsDB,user.uid).catch(()=>false)){clearAccountStorage(user.uid);try{await sdk.reload(user);mode='deleting';render();}catch{await lockCompanion();await sdk.signOut(auth);mode='login';render();}}else{console.error('Workspace initialization failed:',error.code||error.message);mode='storage';render();}}
+ }catch(error){if(!demo&&error.code==='permission-denied'&&await isDeletionPending(firestoreSDK,window.ProcatsDB,user.uid).catch(()=>false)){clearAccountStorage(user.uid);try{await sdk.reload(user);mode='deleting';render();}catch{await window.stopReviewAlerts?.();await lockCompanion();await sdk.signOut(auth);mode='login';render();}}else{console.error('Workspace initialization failed:',error.code||error.message);mode='storage';render();}}
  finally{opening=false;}
 }
 window.ProcatsAccount={
- async onAccessDenied(){const user=auth?.currentUser;if(!user||window.PROCATS_DEMO)return;if(await isDeletionPending(firestoreSDK,window.ProcatsDB,user.uid).catch(()=>false)){await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();await window.ProcatsSync?.flush();await window.ProcatsTimerAlerts?.cancel();await DeviceStore.remove(user.uid);clearAccountStorage(user.uid);await eraseCompanionAccount(user.uid);await lockCompanion();await sdk.signOut(auth);location.reload();}},
+ async onAccessDenied(){const user=auth?.currentUser;if(!user||window.PROCATS_DEMO)return;if(await isDeletionPending(firestoreSDK,window.ProcatsDB,user.uid).catch(()=>false)){await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();await window.ProcatsSync?.flush();await window.ProcatsTimerAlerts?.cancel();await DeviceStore.remove(user.uid);clearAccountStorage(user.uid);await eraseCompanionAccount(user.uid);await window.stopReviewAlerts?.();await lockCompanion();await sdk.signOut(auth);location.reload();}},
  async clearDemo(){await eraseCompanionAccount('demo-local');await window.ProcatsTimerAlerts?.cancel();await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();await window.ProcatsSync?.flush();await DeviceStore.remove('demo-local');clearAccountStorage('demo-local');localStorage.removeItem('procats-demo-workspace-v1');localStorage.removeItem('procats-demo-active');location.reload();},
  async signOut(){
   if(busy)return;busy=true;let stoppedForExit=false;
@@ -140,11 +141,11 @@ window.ProcatsAccount={
    const journal=!state&&uid?await DeviceStore.load(uid):null;
    if(window.ProcatsLegacyArchive?.getState().pending||window.ProcatsLegacyArchive?.getState().conflict||window.ProcatsListsStore?.getState().pending||state&&(state.pending||state.conflict||!state.localSaved)||journal&&JSON.stringify(journal.data)!==JSON.stringify(journal.base)||uid&&await DeviceStore.hasOtherPending(uid,window.ProcatsSync?.getData()||journal?.data||{},window.ProcatsListsStore?.get(),window.ProcatsLegacyArchive?.get())){alert(t('saved'));return;}
    await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();stoppedForExit=true;await window.ProcatsSync?.flush();await window.ProcatsTimerAlerts?.cancel();await window.ProcatsFiles?.clear();
-   if(window.PROCATS_DEMO){await lockCompanion();localStorage.removeItem('procats-demo-active');location.reload();return;}
+   if(window.PROCATS_DEMO){await window.stopReviewAlerts?.();await lockCompanion();localStorage.removeItem('procats-demo-active');location.reload();return;}
    // Writers are stopped and drained above. Conditional removal atomically
    // refuses other unsynced drafts and fences stale writers before signing out.
    if(uid){await DeviceStore.remove(uid,{expectedData:window.ProcatsSync?.getData()||journal?.data||{},expectedLists:window.ProcatsListsStore?.get(),expectedKnowledge:window.ProcatsLegacyArchive?.get(),preserveLegacyArchives:true});clearAccountStorage(uid);}
-   await lockCompanion();await sdk.signOut(auth);
+   await window.stopReviewAlerts?.();await lockCompanion();await sdk.signOut(auth);
    location.reload();
   }catch(error){const text=t(error.code==='pending-records'?'saved':'storage');message(text,true);if(stoppedForExit){alert(text);location.reload();}else window.showCustomAlert?.(text);}finally{window.ProcatsSync?.resume();busy=false;}
  },
@@ -162,8 +163,8 @@ else{
   window.ProcatsFirestoreSDK=firestoreSDK;window.ProcatsDB=firestoreSDK.getFirestore(app);
   
   sdk.onAuthStateChanged(auth,async user=>{
-   if(!busy&&(appLoaded||opening)&&user?.uid!==activeUID){await lockCompanion();document.body.classList.add('auth-locked');await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();window.ProcatsCloud?.stop();await window.ProcatsSync?.flush();try{const state=window.ProcatsSync?.getState();if((!state||(!state.pending&&!state.conflict&&state.localSaved))&&!window.ProcatsListsStore?.getState().pending&&!window.ProcatsListsStore?.getState().conflict&&!window.ProcatsLegacyArchive?.getState().pending&&!window.ProcatsLegacyArchive?.getState().conflict){await DeviceStore.remove(activeUID,{expectedData:window.ProcatsSync?.getData()||{},expectedLists:window.ProcatsListsStore?.get(),expectedKnowledge:window.ProcatsLegacyArchive?.get(),preserveLegacyArchives:true});clearAccountStorage(activeUID);}location.reload();}catch{mode='storage';render();message(t('storage'),true);}return;}
-   if(!user){await lockCompanion();mode='login';render();return;}
+   if(!busy&&(appLoaded||opening)&&user?.uid!==activeUID){await window.stopReviewAlerts?.();await lockCompanion();document.body.classList.add('auth-locked');await window.ProcatsLegacyArchive?.stop();await window.ProcatsListsStore?.stop();window.ProcatsSync?.stop();window.ProcatsCloud?.stop();await window.ProcatsSync?.flush();try{const state=window.ProcatsSync?.getState();if((!state||(!state.pending&&!state.conflict&&state.localSaved))&&!window.ProcatsListsStore?.getState().pending&&!window.ProcatsListsStore?.getState().conflict&&!window.ProcatsLegacyArchive?.getState().pending&&!window.ProcatsLegacyArchive?.getState().conflict){await DeviceStore.remove(activeUID,{expectedData:window.ProcatsSync?.getData()||{},expectedLists:window.ProcatsListsStore?.get(),expectedKnowledge:window.ProcatsLegacyArchive?.get(),preserveLegacyArchives:true});clearAccountStorage(activeUID);}location.reload();}catch{mode='storage';render();message(t('storage'),true);}return;}
+   if(!user){await window.stopReviewAlerts?.();await lockCompanion();mode='login';render();return;}
    if(!user.emailVerified){mode='verify';render();return;}
    void openWorkspace(user);
   });

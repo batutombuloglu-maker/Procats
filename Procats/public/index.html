@@ -402,8 +402,8 @@
         #syncStatus{position:fixed;bottom:8px;right:16px;z-index:60;max-width:calc(100vw - 88px);border:0;border-radius:8px;background:var(--bg-card);color:var(--text-secondary);font-size:12px;padding:5px 9px;cursor:pointer}
         #syncModal .modal-actions{flex-wrap:wrap}#syncModal p{line-height:1.6;margin:14px 0}#syncModal button{font-size:14px}#syncAccount{overflow-wrap:anywhere}
     </style>
-<link rel="stylesheet" href="/mobile.css?v=2.1.7">
-<link rel="stylesheet" href="/account.css?v=2.1.7"><link rel="stylesheet" href="/weekly-summary.css?v=2.1.7">
+<link rel="stylesheet" href="/mobile.css?v=2.1.8">
+<link rel="stylesheet" href="/account.css?v=2.1.8"><link rel="stylesheet" href="/weekly-summary.css?v=2.1.8">
 <link rel="stylesheet" href="/experience.css">
 <link rel="stylesheet" href="/release.css">
 <link rel="stylesheet" href="/upgrade.css">
@@ -418,7 +418,7 @@
 <link rel="stylesheet" href="/locale.css">
     <link rel="stylesheet" href="/collection.css">
 <link rel="stylesheet" href="/home-widgets.css">
-</head> 
+<link rel="stylesheet" href="/review-plan.css"></head> 
 <body class="auth-locked">
 <div id="authRoot"><section class="launch-screen" role="status" aria-live="polite"><div class="launch-logo">P</div><h1>Procats</h1><p id="launchMessage">Kayıtların açılıyor…</p><div class="launch-track" aria-hidden="true"><span></span></div></section></div> 
 
@@ -431,6 +431,7 @@
             <button type="button" class="nav-item" data-action-click="switchView('exams')" title="Denemeler" id="examNav" aria-label="Denemeler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2v16h16v2H3V3zm4 8h3v6H7v-6zm5-4h3v10h-3V7zm5-4h3v14h-3V3z"/></svg></button>
             <button type="button" class="nav-item" id="listsNav" data-action-click="switchView('lists')" title="Listeler" aria-label="Listeler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6v6H3V4zm2 2v2h2V6H5zm6-1h10v2H11V5zM3 14h6v6H3v-6zm2 2v2h2v-2H5zm6-1h10v2H11v-2zm0-6h7v2h-7V9zm0 10h7v2h-7v-2z"/></svg></button>
             <button type="button" class="nav-item" data-action-click="switchView('collection')" title="Bilgi Koleksiyonu" aria-label="Bilgi Koleksiyonu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="7" width="15" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10M8 12h7m-7 4h5"/></svg></button>
+            <button type="button" class="nav-item" data-action-click="switchView('review')" title="Tekrar Planı" aria-label="Tekrar Planı"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-4v6l4 2"/></svg></button>
             <button type="button" class="nav-item" data-action-click="switchView('timers')" title="Sayaçlar" aria-label="Sayaçlar"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></button>
             <button type="button" class="nav-item" data-action-click="switchView('notes')" title="Post-it" aria-label="Post-it"><svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/></svg></button>
             
@@ -543,6 +544,13 @@
         </div>
 
         <div id="view-lists" class="view"></div>
+
+<section id="view-review" class="view" aria-labelledby="rpHeading">
+ <main class="rp-shell"><header><div><h1 id="rpHeading">Tekrar Planı</h1><p>3, 7, 14 ve 30. günlerde, ardından her 30 günde bir.</p></div><button id="rpAdd" type="button">＋ Konu ekle</button></header>
+ <div class="rp-columns"><section><h2>Konularım</h2><div id="rpList"></div></section><aside><h2>Bugünün tekrarları</h2><div id="rpToday"></div><button type="button" id="rpNotices" hidden>Telefon bildirimlerini aç</button></aside></div><p role="status" id="rpStatus"></p></main>
+ <dialog id="rpEditor" aria-labelledby="rpEditHeading"><form id="rpForm"><h2 id="rpEditHeading">Konu ekle</h2><label>Ders<select id="rpSubject"></select></label><label>Konu başlığı<input id="rpTitle" required maxlength="160" placeholder="Örn. Elektrik alanı"></label><label>Hatırlamak istediğin bilgi<textarea id="rpNote" rows="7" maxlength="12000" placeholder="Notunu yaz veya yapıştır…"></textarea></label><div class="rp-tools"><label>Fotoğraf ekle<input id="rpFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="rp-camera">Fotoğraf çek<input id="rpCamera" type="file" capture="environment" accept="image/*"></label><button id="rpRemoveImg" type="button">Fotoğrafı kaldır</button></div><p id="rpImgStatus" role="status"></p><footer><button type="button" id="rpCancel">Vazgeç</button><button id="rpSave">Kaydet</button></footer></form></dialog>
+ <dialog id="rpReader" aria-labelledby="rpReadingTitle"><header><span id="rpMeta"></span><button id="rpExpand" type="button">Odak görünümü</button><button id="rpClose" type="button" aria-label="Kapat">×</button></header><div id="rpScroll"><h2 id="rpReadingTitle"></h2><p id="rpText"></p><img id="rpPicture" alt="Konuya eklenen fotoğraf" hidden></div><footer><button id="rpEdit">Düzenle</button><button id="rpDelete">Sil</button><button id="rpDone">Tekrar ettim</button></footer></dialog>
+</section>
 
         <section id="view-collection" class="view" aria-labelledby="collectionTitle">
           <div class="collection-page">

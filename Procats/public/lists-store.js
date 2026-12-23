@@ -4,7 +4,7 @@ const {key,metaKey,valid,snapshot}=globalThis.ProcatsListsCore;
 const clone=v=>structuredClone(v),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // A separate cloud document keeps older Procats clients compatible with main records.
 // Local data uses the existing account journal, including its native mirror and backups.
-export function createListsStore({storage,cloudFactory,flush,isLocalSaved=()=>true,merge,notify=()=>{},demo=false,delay=10000,recovered=[]}){
+export function createListsStore({storage,cloudFactory,flush,isLocalSaved=()=>true,merge,notify=()=>{},demo=false,delay=0,recovered=[]}){
  let lists=[],base=[],revision=0,conflict=null,recovery=null,invalid=false,status='connecting',closed=false,busy=null,timer=null,heartbeat=null;
  let dueAt=0,writing=false,started=false;
  try{const raw=storage.getItem(key);if(raw!==null){lists=JSON.parse(raw);if(!valid(lists))throw Error('Invalid lists');}
@@ -28,7 +28,8 @@ export function createListsStore({storage,cloudFactory,flush,isLocalSaved=()=>tr
  function accept(remote){
   const remoteLists=remote.data[key]||[];
   const result=merge({[key]:base},{[key]:lists},{[key]:remoteLists});
-  if(result.conflicts.length||!valid(result.data[key])){conflict=clone(remote);writing=true;try{writeMeta();}finally{writing=false;}status='conflict';publish();return false;}
+  if(result.conflicts.length)recovery={local:clone(lists),remote:clone(remoteLists),savedAt:Date.now()};
+  if(!valid(result.data[key])){conflict=clone(remote);writing=true;try{writeMeta();}finally{writing=false;}status='conflict';publish();return false;}
   base=clone(remoteLists);revision=remote.revision;write(result.data[key]);return true;
  }
  async function run(force){
@@ -53,7 +54,8 @@ export function createListsStore({storage,cloudFactory,flush,isLocalSaved=()=>tr
  async function resolve(which){check();if(!conflict)return;recovery={local:clone(lists),remote:clone(conflict.data[key]||[]),savedAt:Date.now()};const chosen=which==='remote'?conflict.data[key]||[]:lists;if(!conflict.localDraft){base=clone(conflict.data[key]||[]);revision=conflict.revision;}conflict=null;write(chosen);dueAt=Date.now();await sync();}
  function watch(){clearTimeout(heartbeat);if(closed)return;heartbeat=setTimeout(()=>{void sync(false);watch();},60000);}
  return {get:()=>clone(lists),commit,refresh,sync,resolve,getState:()=>({status,invalid,conflict:!!conflict,pending:pending(),revision}),
-  start(){if(started)return;started=true;if(invalid){publish();return;}cloud.subscribe(()=>{void sync(false);},()=>{status='offline';publish();});watch();void sync();},
+  start(){if(started)return;started=true;if(invalid){publish();return;}if(conflict&&valid(conflict.data[key]||[])){const previous=conflict;conflict=null;if(previous.localDraft){recovery={local:clone(lists),remote:clone(previous.data[key]),savedAt:Date.now()};writeMeta();}else accept(previous);}
+  cloud.subscribe(()=>{if(busy)void busy.then(()=>sync(false));else void sync(false);},()=>{status='offline';publish();});watch();void sync();},
   async beforeExit(){await sync();await flush();if(pending()||conflict||invalid||!isLocalSaved())throw Object.assign(Error('Lists have unsynced records'),{code:'pending-records'});},
   async stop(){closed=true;clearTimeout(timer);clearTimeout(heartbeat);cloud.stop();await busy;await flush();},
  };

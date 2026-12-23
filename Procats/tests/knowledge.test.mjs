@@ -26,13 +26,13 @@ test('empty treasury accepts only user-created content and editing preserves ide
  const first=save([],card());assert.equal(first.length,1);assert.equal(first[0].createdAt,2000);
  const next=save(first,{...first[0],question:'Yeni soru'},2000);assert.equal(next[0].createdAt,2000);assert.equal(next[0].updatedAt,2001);assert.equal(first[0].question,'Tirat ne anlama gelir?');
 });
-test('choosing a conflicting archive card preserves both devices’ independent records',async()=>{
+test('automatically merging a conflicting archive card preserves both devices’ independent records',async()=>{
  const remote=server(),a=instance(remote),b=instance(remote);
  a.store.commit([card()]);await a.store.sync();await b.store.sync();
  a.store.commit([card(1,{answer:'Telefon'}),card(2,{question:'Independent remote'})]);
  b.store.commit([card(1,{answer:'PC'}),card(3,{question:'Independent local'})]);
- await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,true);
- await b.store.resolve('local');
+ await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,false);
+ assert.ok(JSON.parse(b.raw.get(C.metaKey)).recovery);
  const result=remote.get().data[C.key];
  assert.equal(result.find(item=>item.id===1).answer,'PC');
  assert.deepEqual(result.map(item=>item.id).sort(),[1,2,3]);
@@ -67,8 +67,8 @@ test('images and multiline text pack across bounded atomic shards losslessly',()
 test('two devices merge independent edits and review updates while preserving old main schema',async()=>{
  const remote=server(),a=instance(remote),b=instance(remote);a.store.commit([card(1),card(2)]);await a.store.sync();await b.store.sync();a.store.commit(save(a.store.get(),{...a.store.get()[0],explanation:'Telefon'}));b.store.commit(C.update(b.store.get(),{type:'rate',id:2,grade:'hard',now:5000}));await a.store.sync();await b.store.sync();await a.store.sync();assert.equal(a.store.get()[0].explanation,'Telefon');assert.equal(a.store.get()[1].review.grade,'hard');assert.equal(b.store.getState().conflict,false);await a.store.stop();await b.store.stop();
 });
-test('same-answer conflicts and answer-versus-review conflicts survive reopening with explicit choice',async()=>{
- for(const review of [false,true]){const remote=server(),a=instance(remote),b=instance(remote);a.store.commit([card()]);await a.store.sync();await b.store.sync();a.store.commit(save(a.store.get(),{...card(),answer:'Telefon'}));b.store.commit(review?C.update(b.store.get(),{type:'rate',id:1,grade:'again',now:5000}):save(b.store.get(),{...card(),answer:'PC'}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,true);await b.store.stop();const reopened=instance(remote,b.raw);assert.equal(reopened.store.getState().conflict,true);assert.ok(reopened.store.getConflict());await reopened.store.resolve('local');await a.store.sync();assert.equal(a.store.get()[0].answer,review?card().answer:'PC');assert.ok(JSON.parse(reopened.raw.get(C.metaKey)).recovery);await a.store.stop();await reopened.store.stop();}
+test('same-answer conflicts and answer-versus-review conflicts survive reopening without a prompt',async()=>{
+ for(const review of [false,true]){const remote=server(),a=instance(remote),b=instance(remote);a.store.commit([card()]);await a.store.sync();await b.store.sync();a.store.commit(save(a.store.get(),{...card(),answer:'Telefon'}));b.store.commit(review?C.update(b.store.get(),{type:'rate',id:1,grade:'again',now:5000}):save(b.store.get(),{...card(),answer:'PC'}));await a.store.sync();await b.store.sync();assert.equal(b.store.getState().conflict,false);await b.store.stop();const reopened=instance(remote,b.raw);assert.equal(reopened.store.getState().conflict,false);assert.equal(reopened.store.getConflict(),null);assert.ok(JSON.parse(reopened.raw.get(C.metaKey)).recovery);await a.store.sync();assert.equal(a.store.get()[0].answer,review?'Telefon':'PC');assert.ok(JSON.parse(reopened.raw.get(C.metaKey)).recovery);await a.store.stop();await reopened.store.stop();}
 });
 test('offline cards survive reopening, block sign-out and sync after reconnection',async()=>{
  const remote=server();remote.offline(true);const a=instance(remote);a.store.commit([card()]);await a.store.sync();assert.equal(a.store.getState().status,'offline');await assert.rejects(a.store.beforeExit(),{code:'pending-records'});await a.store.stop();const b=instance(remote,a.raw);assert.equal(b.store.get()[0].question,card().question);remote.offline(false);await b.store.beforeExit();assert.equal(b.store.getState().pending,false);await b.store.stop();
@@ -102,3 +102,19 @@ test('knowledge backup survives encryption and restores a large archive with ima
  const source=fs.readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),ctx={Map,TextEncoder,ProcatsKnowledgeCore:C,ProcatsActivity,ProcatsLimits:{checkStructure,checkChange},ProcatsSync:{getData:()=>({}),keys:[]},days:[],tasks:[],folders:[],obsFolders:[],obsNotes:[]};ctx.window=ctx;vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('        const isRecord'),source.indexOf('        function localDate'))+`\nconst backupJSONKeys=['${C.key}'],backupTextKeys=[];\n`+source.slice(source.indexOf('        function prepareBackupData'),source.indexOf('        async function restoreBackupData')),ctx);const updates=ctx.prepareBackupData(decoded);assert.equal(updates.get(C.key),backup[C.key]);
 });
+
+test('two clients completing the same review while offline advance once and retain the edited note',async()=>{
+ const remote=server(),phone=instance(remote),desktop=instance(remote);
+ const row=card(7,{source:'procats:study-review:v1',category:['TYT Fizik'],origin:'0',example:''});
+ phone.store.commit([row]);await phone.store.sync();await desktop.store.sync();
+ remote.offline(true);
+ phone.store.commit([{...row,origin:'1',example:'86400000',updatedAt:2000}]);
+ desktop.store.commit([{...row,origin:'1',example:'86400000',answer:'E = F/q',updatedAt:2001}]);
+ await phone.store.sync();await desktop.store.sync();remote.offline(false);
+ await desktop.store.sync();await phone.store.sync();await desktop.store.sync();
+ assert.deepEqual(phone.store.get(),desktop.store.get());
+ assert.equal(phone.store.get()[0].origin,'1');assert.equal(phone.store.get()[0].answer,'E = F/q');
+ assert.equal(phone.store.getState().conflict,false);
+ await phone.store.stop();await desktop.store.stop();
+});
+
