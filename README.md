@@ -6,13 +6,12 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.7
+## What's new in 2.2.8
 
-Set a start time, study length and break length. The timer handles the transitions.
+Review Plan now accepts large study sheets up to 64 megapixels.
 
-- Choose a fixed number of rounds or repeat until stopped. A three-second cue marks each transition.
-- For example, start at 18:00 with 50 minutes of study and a 10-minute break. The next study round starts at 19:00.
-- Keep the web or desktop app open for cues. On Android, allow notifications and exact alarms for scheduled alerts.
+- A 4800 × 9660 PNG that previously triggered a format error can now be saved and reopened at full resolution.
+- The per-file limit stays at 15 MiB. Separate messages explain file size, resolution and image decoding problems.
 
 ## A study day in Procats
 

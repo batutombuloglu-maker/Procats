@@ -11,7 +11,7 @@ function info(key){
  return {type:'image/'+match[1],size:+match[2],hash:match[3]};
 }
 export async function imageKey(blob){
- await readImageSize(blob);
+ await readImageSize(blob,{review:true});
  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));
  return prefix+blob.type.slice(6)+':'+blob.size+':'+Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -21,7 +21,8 @@ export async function pickedPhoto(file){
  try{
   const image=new Image();image.src=url;await image.decode();
   if(!image.naturalWidth||!image.naturalHeight)throw Error('photo-invalid');
- }finally{URL.revokeObjectURL(url);}
+ }catch{throw Object.assign(Error('photo-invalid'),{code:'image-decode'});}
+ finally{URL.revokeObjectURL(url);}
  return {key,blob:file.slice(0,file.size,file.type)};
 }
 let opening;

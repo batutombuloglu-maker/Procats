@@ -1,5 +1,14 @@
 # Procats release history
 
+## [2.2.8](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.8) · High-resolution review photos
+
+Review Plan now accepts large study sheets up to 64 megapixels.
+
+- A 4800 × 9660 PNG that previously triggered a format error can now be saved and reopened at full resolution.
+- The per-file limit stays at 15 MiB. Separate messages explain file size, resolution and image decoding problems.
+
+[Compare with 2.2.7](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.7...v2.2.8)
+
 ## [2.2.7](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.7) · Automatic study and break cycles
 
 Set a start time, study length and break length. The timer handles the transitions.

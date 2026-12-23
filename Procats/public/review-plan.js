@@ -1,3 +1,4 @@
+import {REVIEW_MAX_PIXELS,MAX_FILE_BYTES} from './image-limits.js';
 import {isMistake,marker,mistakeDue,mistakeLabel} from './study/mistakes.js';
 import {pickedPhoto} from './review-media.js';
 import {attachZoom} from './review-zoom.js';
@@ -375,6 +376,7 @@ const categorySource = 'procats:study-category:v1';
   e.target.value='';
   if(!files.length||loading)return;
   const token=editSession,status=$('rpImgStatus');
+  const reasons=new Set();
   let added=0,failed=0,limit=false;
   busy(true);
   try{
@@ -382,7 +384,13 @@ const categorySource = 'procats:study-category:v1';
     status.textContent='Hazırlanıyor · '+(added+failed+1)+' / '+files.length;
     let image;
     try{const photo=await pickedPhoto(file);if(token!==editSession||!editor.open)return;image=photo.key;drafts.set(image,photo.blob);}
-    catch{failed++;}
+    catch(err){
+     failed++;
+     if(err.code==='image-pixels')reasons.add('Çözünürlük en fazla '+REVIEW_MAX_PIXELS/1000000+' megapiksel olabilir.');
+     else if(err.code==='image-bytes')reasons.add('Her dosya en fazla '+MAX_FILE_BYTES/1048576+' MB olabilir.');
+     else if(err.code==='image-decode')reasons.add('Cihaz görseli okuyamadı. Dosyayı kontrol et veya daha küçük bir kopya dene.');
+     else reasons.add('Geçerli bir JPG, PNG veya WebP dosyası seç.');
+    }
     if(token!==editSession||!editor.open)return;
     if(!image)continue;
     if(images.reduce((n,src)=>n+src.length,image.length)>ProcatsKnowledgeCore.reviewMaxBytes){
@@ -393,7 +401,7 @@ const categorySource = 'procats:study-category:v1';
    refreshPhotos();
    status.textContent=[
     added===1?'Fotoğraf eklendi':added?added+' fotoğraf eklendi.':'',
-    failed?failed+' fotoğraf açılamadı. JPG, PNG veya WebP seç.':'',
+    failed?failed+' fotoğraf açılamadı. '+[...reasons].join(' '):'',
     limit?'Arşiv sınırına ulaşıldı. Kalan fotoğraflar eklenmedi.':''
    ].filter(Boolean).join(' ');
   }finally{if(token===editSession)busy(false);}

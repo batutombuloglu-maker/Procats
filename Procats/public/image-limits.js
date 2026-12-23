@@ -1,8 +1,10 @@
 // Inspect bounded compressed headers before allocating a decoded image surface.
 // This is a size guard, not a replacement for the browser's image decoder.
 const MAX_HEADER_BYTES=1024*1024,MAX_FILE_BYTES=15*1024*1024,MAX_PIXELS=40000000;
-const invalid=()=>{throw Error('invalid');};
-export function imageDimensions(bytes,type){
+export const REVIEW_MAX_PIXELS=64000000;
+export {MAX_FILE_BYTES};
+const invalid=(code='invalid')=>{throw Object.assign(Error('invalid'),{code});};
+export function imageDimensions(bytes,type,{review=false}={}){
  const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),n=b.length;
  const be16=i=>(b[i]<<8)|b[i+1],be32=i=>(b[i]*0x1000000+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3]),le24=i=>b[i]+(b[i+1]<<8)+(b[i+2]<<16),le32=i=>b[i]+b[i+1]*256+b[i+2]*65536+b[i+3]*16777216;
  const ascii=(i,s)=>i+s.length<=n&&[...s].every((c,j)=>b[i+j]===c.charCodeAt(0));let width,height;
@@ -18,9 +20,12 @@ export function imageDimensions(bytes,type){
    if(ascii(i,'VP8 ')){if(length<10||start+10>n||b[start]&1||b[start+3]!==157||b[start+4]!==1||b[start+5]!==42)invalid();width=(b[start+6]+b[start+7]*256)&16383;height=(b[start+8]+b[start+9]*256)&16383;break;}
    if(ascii(i,'VP8L')){if(length<5||start+5>n||b[start]!==47)invalid();width=1+b[start+1]+((b[start+2]&63)<<8);height=1+(b[start+2]>>6)+(b[start+3]<<2)+((b[start+4]&15)<<10);break;}if(start+length>n)invalid();i=start+length+(length%2);}
  }else invalid();
- if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||width*height>MAX_PIXELS)invalid();return {width,height};
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1)invalid();
+ if(width*height>(review?REVIEW_MAX_PIXELS:MAX_PIXELS))invalid('image-pixels');
+ return {width,height};
 }
-export async function readImageSize(file){
- if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<1||file.size>MAX_FILE_BYTES)invalid();
- return imageDimensions(new Uint8Array(await file.slice(0,MAX_HEADER_BYTES).arrayBuffer()),file.type);
+export async function readImageSize(file,options){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<1)invalid();
+ if(file.size>MAX_FILE_BYTES)invalid('image-bytes');
+ return imageDimensions(new Uint8Array(await file.slice(0,MAX_HEADER_BYTES).arrayBuffer()),file.type,options);
 }
