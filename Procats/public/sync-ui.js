@@ -55,6 +55,7 @@ window.procatsApplyRemote=function(previous,data){
  }
  if(!ProcatsMerge.same(previous.procats_timer,data.procats_timer)){
   clearInterval(tInterval);tInterval=null;const state=data.procats_timer||{isRunning:false,endTime:0,remainingTime:0};tEndTime=state.endTime;tTime=state.isRunning?Math.max(0,Math.ceil((window.ProcatsDurationClock?.remaining(tEndTime)??tEndTime-Date.now())/1000)):state.remainingTime;tDuration=Math.max(tTime,Number.isFinite(state.duration)?state.duration:0);
+  window.ProcatsCycle?.restore(state);
   if(state.isRunning&&tTime>0)tInterval=setInterval(tickTimer,1000);tUpdateDisplay();window.ProcatsTimerAlerts?.reconcile(state);
  }
 };

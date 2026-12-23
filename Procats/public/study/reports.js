@@ -27,7 +27,7 @@ export function setupReports(db,review,refresh){
   d.body.append(field(tr('Ders'),sub),field(tr('Konu'),topic),small('Başlat ile takip başlar. Duraklatınca veya süre bitince çalışma zaman çizelgesine eklenir.'));
   if(selected)d.body.append(btn(tr('Dersi kaldır'),()=>{selected=null;update();d.close()}));
   save(d,()=>{selected={subject:sub.value,topic:topic.value.trim()};update();
-   if(window.ProcatsTimerState().running)window.ProcatsTrackTimer('start')},'Seç');
+   if(window.ProcatsTimerState().running&&!window.ProcatsCycle?.state())window.ProcatsTrackTimer('start')},'Seç');
  }
  function log(data){
   const slices=timeSlices(data.start,data.end);
@@ -189,5 +189,5 @@ export function setupReports(db,review,refresh){
   dates.forEach((d,i)=>block.append(meter(new Date(d+'T12:00').toLocaleDateString('tr-TR',{weekday:'long'}),series[i],Math.max(...series),' dk')));
   body.append(block,btn(tr('Raporu indir'),()=>download('Procats-'+dates[0]+'.csv','\ufeff'+[...stats,...dates.map((d,i)=>[d,series[i]])].map(x=>x.join(';')).join('\r\n'),'text/csv')));
  }
- return {update,draw:(page,body)=>[timeline,analyses,weekly][page-1](body)};
+ return {update,selected:()=>selected,log,draw:(page,body)=>[timeline,analyses,weekly][page-1](body)};
 }

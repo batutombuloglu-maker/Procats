@@ -6,13 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.6
+## What's new in 2.2.7
 
-Write a daily entry in a journal protected by its own passphrase.
+Set a start time, study length and break length. The timer handles the transitions.
 
-- Entries are encrypted on the device before synchronization. The journal locks when you leave it, switch away from the app or remain idle for five minutes.
-- Keep your journal passphrase safe. Account recovery cannot restore a forgotten journal passphrase.
-- The standalone Formulas tab has been removed. Inline equations remain available in notes.
+- Choose a fixed number of rounds or repeat until stopped. A three-second cue marks each transition.
+- For example, start at 18:00 with 50 minutes of study and a 10-minute break. The next study round starts at 19:00.
+- Keep the web or desktop app open for cues. On Android, allow notifications and exact alarms for scheduled alerts.
 
 ## A study day in Procats
 
@@ -31,6 +31,7 @@ Write a daily entry in a journal protected by its own passphrase.
 - **Free Plan** supports links between notes, backlinks and inline math.
 - **Review Plan** keeps original images for zooming and offers optional adaptive scheduling.
 - **Journal** encrypts entries on your device. Keep the separate journal passphrase safe.
+- **Study cycles** alternate timed focus sessions with automatic breaks.
 
 ## Build locally
 

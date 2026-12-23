@@ -146,9 +146,9 @@
    sector.setAttribute('d',C.sector(m.sectorStart,m.span));
    for(const [part,angle]of [['hour',m.hour],['minute',m.minute],['second',m.second]])clock.querySelector('.clock-'+part).setAttribute('transform',`rotate(${angle} 160 160)`);
    const [x,y]=C.point(m.sectorStart+m.span,131),[a,b]=C.point(m.sectorStart+m.span,145);for(const [key,value]of Object.entries({x1:x,y1:y,x2:a,y2:b}))endMarker.setAttribute(key,value);endMarker.style.display=m.remaining?'':'none';
-   remaining.textContent=L('remaining')+' · '+C.digits(m.remaining);end.textContent=L(state.running?'end':'estimate')+' · '+(m.end?timeLabel(m.end):'—');hint.textContent=mode==='exam-oled'&&state.running?L('examTip'):m.remaining?L('hint'):L(finished?'complete':'idle');
+   remaining.textContent=(state.phaseLabel||L('remaining'))+' · '+C.digits(m.remaining);end.textContent=L(state.running?'end':'estimate')+' · '+(m.end?timeLabel(m.end):'—');hint.textContent=mode==='exam-oled'&&state.running?L('examTip'):m.remaining?L('hint'):L(finished?'complete':'idle');
   }else{
-   oledDigits.textContent=C.digits(m.remaining);oledCaption.textContent=L('remaining');oledState.textContent=L(finished?'complete':state.running?'running':m.remaining?'paused':'idle');
+   oledDigits.textContent=C.digits(m.remaining);oledCaption.textContent=state.phaseLabel||L('remaining');oledState.textContent=L(finished?'complete':state.running?'running':m.remaining?'paused':'idle');
    ring.setAttribute('stroke-dasharray',`${m.fraction*100} 100`);ring.style.visibility=m.remaining?'visible':'hidden';
    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
    const [x,y]=C.shift(reduced ? Math.floor(now/15000)*15000 : now);oled.style.transform=`translate(${x}px,${y}px)`;tip.textContent=L('tap')+' · '+L('oledHelp');

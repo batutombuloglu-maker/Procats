@@ -18,12 +18,48 @@ function alarmColors(){
 function prime(){if(native)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();void audio.resume();}catch{}}
 function stopWeb(){if(oscillator){try{oscillator.stop();}catch{}oscillator=null;}clearInterval(vibrationTimer);navigator.vibrate?.(0);}
 async function dismiss(){stopWeb();document.getElementById('timerNotice')?.remove();if(native)await alarm.dismiss();}
-function cancel(){++generation;stopWeb();globalThis.ProcatsDurationClock.forget('timer');document.getElementById('timerNotice')?.remove();return enqueue(()=>native?alarm.cancel():undefined).catch(()=>{});}
+let shortTone;
+function stopTone(){try{shortTone?.stop()}catch{}shortTone=null;}
+function cycleCue(message){
+ if(native)return;
+ const mode=read().timerMode;
+ stopTone();
+ if(mode==='vibrate')navigator.vibrate?.([550,650,550,700,550]);
+ else if(mode==='sound')try{
+  prime();
+  const start=audio.currentTime,gain=audio.createGain(),tone=audio.createOscillator();
+  shortTone=tone;tone.frequency.value=740;
+  gain.gain.setValueAtTime(0,start);
+  for(let i=0;i<3;i++){
+   gain.gain.linearRampToValueAtTime(.09,start+i+.025);
+   gain.gain.linearRampToValueAtTime(.025,start+i+.55);
+   gain.gain.linearRampToValueAtTime(0,start+i+1);
+  }
+  tone.connect(gain);gain.connect(audio.destination);tone.start(start);tone.stop(start+3);
+  tone.onended=()=>{tone.disconnect();gain.disconnect();if(shortTone===tone)shortTone=null};
+ }catch{}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){
+  try{const n=new Notification('Procats',{body:message,silent:true,tag:'procats-cycle'});setTimeout(()=>n.close(),3000)}catch{}
+ }
+}
+function cycleSchedule(plan,labels,prompt){
+ if(prompt)prime();
+ const token=++generation;
+ return enqueue(async()=>{
+  if(!native||token!==generation)return;
+  const status=await clockStatus();
+  if(token!==generation)return;
+  await alarm.cycle({...plan,...labels,mode:read().timerMode});
+  if(prompt&&!status.notifications)await enable();
+  if(prompt&&token===generation&&(!status.exact||!(await clockStatus()).notifications))notice(t('permission'));
+ }).catch(()=>notice(t('error')));
+}
+function cancel(){stopTone();++generation;stopWeb();globalThis.ProcatsDurationClock.forget('timer');document.getElementById('timerNotice')?.remove();return enqueue(()=>native?alarm.cancel():undefined).catch(()=>{});}
 async function enable(){if(native){const p=await LocalNotifications.requestPermissions();if(p.display!=='granted')await alarm.permission({kind:'notifications'});return p.display==='granted';}if('Notification'in window)return await Notification.requestPermission()==='granted';return false;}
 async function clockStatus(){const status=await alarm.status();globalThis.ProcatsDurationClock.calibrate(status);return status;}
 function schedule(endTime,prompt=false){prime();const token=++generation;return enqueue(async()=>{if(!native)return;if(token!==generation||!Number.isFinite(endTime))return;let status=await clockStatus();if(prompt&&!status.notifications)await enable();if(token!==generation)return;status=await clockStatus();const remainingMs=Math.ceil(globalThis.ProcatsDurationClock.remaining(endTime));if(remainingMs<=0)return;const prefs=read();await alarm.schedule({endTime,remainingMs,mode:prefs.timerMode,wake:prefs.wakeScreen,message:t('done'),close:t('close'),...alarmColors()});if(prompt&&(!status.notifications||!status.exact))notice(t('permission'));}).catch(()=>notice(t('error')));}
 async function finish(endTime){if(lastEnd===endTime&&endTime)return;lastEnd=endTime;if(native){const status=await alarm.status().catch(()=>null);if(status?.dismissed&&status.endTime===endTime)return;notice(t('done'),true);return;}notice(t('done'),true);const mode=read().timerMode;if(mode==='vibrate'){navigator.vibrate?.([450,450,450]);vibrationTimer=setInterval(()=>navigator.vibrate?.([450,450,450]),2400);}else if(mode==='sound')try{prime();oscillator=audio.createOscillator();const gain=audio.createGain();oscillator.frequency.value=660;gain.gain.value=.08;oscillator.connect(gain);gain.connect(audio.destination);oscillator.start();}catch{}if('Notification'in window&&Notification.permission==='granted')try{new Notification('Procats',{body:t('done'),silent:true});}catch{}}
 async function resume(){if(!native)return;const status=await clockStatus().catch(()=>null);if(status?.ringing)notice(t('done'),true);else if(status?.dismissed)document.getElementById('timerNotice')?.remove();if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('procats-clock-ready'));}
-window.ProcatsPreferences={get:read,set:write,sectionVisible};window.ProcatsTimerAlerts={schedule,cancel,dismiss,finish,resume,enable,help:()=>t('help'),status:()=>native?clockStatus():Promise.resolve({native:false,notifications:'Notification'in window&&Notification.permission==='granted'}),precise:()=>native?alarm.permission({kind:'exact'}):Promise.resolve(),screen:()=>native?alarm.permission({kind:'screen'}):Promise.resolve(),reconcile:async state=>{if(native)await clockStatus().catch(()=>null);if(state?.isRunning&&globalThis.ProcatsDurationClock.remaining(state.endTime)>0)return schedule(state.endTime);if(native){const status=await clockStatus().catch(()=>null);if(status?.ringing){await resume();return;}}return cancel();}};
+window.ProcatsPreferences={get:read,set:write,sectionVisible};window.ProcatsTimerAlerts={cycleSchedule,cycleCue,schedule,cancel,dismiss,finish,resume,enable,help:()=>t('help'),status:()=>native?clockStatus():Promise.resolve({native:false,notifications:'Notification'in window&&Notification.permission==='granted'}),precise:()=>native?alarm.permission({kind:'exact'}):Promise.resolve(),screen:()=>native?alarm.permission({kind:'screen'}):Promise.resolve(),reconcile:async state=>{if(state?.cycle&&window.ProcatsCycle?.state())return window.ProcatsCycle.arm();if(native)await clockStatus().catch(()=>null);if(state?.isRunning&&globalThis.ProcatsDurationClock.remaining(state.endTime)>0)return schedule(state.endTime);if(native){const status=await clockStatus().catch(()=>null);if(status?.ringing){await resume();return;}}return cancel();}};
 window.ProcatsTimerClockReady=native?clockStatus().catch(()=>null):Promise.resolve(null);
 if(native)LocalNotifications.cancel({notifications:[{id:317001},{id:317002}]}).catch(()=>{});

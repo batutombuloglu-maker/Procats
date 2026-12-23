@@ -9,7 +9,7 @@ public class ProcatsAlarmPlugin extends Plugin {
   if(end==null||end<=0||remaining<=0||remaining>9007199254740991L-SystemClock.elapsedRealtime()){call.reject("Invalid timer");return;}
   android.content.SharedPreferences p=AlarmState.prefs(getContext());
   if(p.getLong("end",0)==end&&p.getBoolean("dismissed",false)){call.resolve();return;}
-  AlarmState.stop(getContext());
+  CycleAlarm.cancel(getContext());AlarmState.stop(getContext());
   p.edit().putLong("end",end).putLong("elapsedEnd",SystemClock.elapsedRealtime()+remaining).putString("bootId",AlarmState.bootId(getContext())).putString("mode",call.getString("mode","sound"))
    .putBoolean("wake",call.getBoolean("wake",false))
    .putString("message",call.getString("message","Süre tamamlandı"))
@@ -21,6 +21,14 @@ public class ProcatsAlarmPlugin extends Plugin {
   try{AlarmState.schedule(getContext());JSObject r=new JSObject();r.put("exact",AlarmState.exact(getContext()));call.resolve(r);}
   catch(Exception e){call.reject("Cannot schedule alarm",e);}
  }
- @PluginMethod public void cancel(PluginCall c){AlarmState.stop(getContext());c.resolve();}@PluginMethod public void dismiss(PluginCall c){AlarmState.stop(getContext());c.resolve();}
+ @PluginMethod public void cycle(PluginCall call){
+  try{
+   CycleAlarm.start(getContext(),call.getLong("start",0L),call.getInt("work",0),call.getInt("rest",0),
+    call.getInt("rounds",0),call.getString("mode","sound"),call.getString("study","Ders başladı"),
+    call.getString("pause","Mola başladı"),call.getString("done","Döngü tamamlandı"));
+   call.resolve();
+  }catch(RuntimeException e){call.reject("Cycle scheduling failed",e);}
+ }
+ @PluginMethod public void cancel(PluginCall c){CycleAlarm.cancel(getContext());AlarmState.stop(getContext());c.resolve();}@PluginMethod public void dismiss(PluginCall c){AlarmState.stop(getContext());c.resolve();}
  @PluginMethod public void permission(PluginCall call){try{String kind=call.getString("kind","notifications");Intent i;if("exact".equals(kind)&&Build.VERSION.SDK_INT>=31)i=new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getContext().getPackageName()));else if("screen".equals(kind)&&Build.VERSION.SDK_INT>=34)i=new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:"+getContext().getPackageName()));else i=new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getContext().getPackageName());getActivity().startActivity(i);call.resolve();}catch(Exception e){call.reject("Cannot open permission settings",e);}}
 }

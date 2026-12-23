@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.7](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.7) · Automatic study and break cycles
+
+Set a start time, study length and break length. The timer handles the transitions.
+
+- Choose a fixed number of rounds or repeat until stopped. A three-second cue marks each transition.
+- For example, start at 18:00 with 50 minutes of study and a 10-minute break. The next study round starts at 19:00.
+- Keep the web or desktop app open for cues. On Android, allow notifications and exact alarms for scheduled alerts.
+
+[Compare with 2.2.6](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.6...v2.2.7)
+
 ## [2.2.6](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.6) · Private journal
 
 Write a daily entry in a journal protected by its own passphrase.

@@ -214,3 +214,60 @@ textarea.sx-input{min-height:90px;resize:vertical}
  .jr-pane h1{display:none}
  .jr-pane>.sx-split .jr-control[aria-expanded]::after{content:attr(aria-label)}
 }
+
+/* Timer cycles */
+#view-timers .cy-tools{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+#view-timers .cy-tools .sx-picker{min-width:0}
+#view-timers .cy-tools .sx-picker button{max-width:min(230px,100%)}
+#view-timers .cy-open{display:flex;gap:7px;align-items:center;white-space:nowrap;flex-shrink:0;font-size:13px!important;min-height:34px;padding:7px 12px;background:var(--jr-tint,color-mix(in srgb,var(--accent-color) 10%,var(--bg-card)));border-color:color-mix(in srgb,var(--accent-color) 32%,transparent)}
+.cy-open::before{content:'↻';font:600 18px/1 system-ui;color:var(--sx-accent)}
+#view-timers.cy-active :is(.timer-presets,.custom-timer-box,.timer-help),#view-timers .cy-tools[hidden],#view-timers .cy-panel[hidden],.cy-dialog [hidden]{display:none!important}
+#view-timers.cy-active .timer-controls button:disabled{opacity:.4;cursor:default}
+#view-timers.cy-active .timer-duration-controls{width:min(370px,95%)}
+.cy-panel{display:grid;gap:9px;width:100%;padding:15px 19px;background:var(--bg-card);border:1px solid var(--sx-edge);border-radius:17px;--cy-tone:var(--sx-accent)}
+.cy-panel[data-phase=rest]{--cy-tone:#35be81}
+.cy-panel>.sx-muted{text-align:start;font-size:13px}
+.cy-phase{font-size:17px}
+.cy-progress{height:5px;width:100%;accent-color:var(--cy-tone);border:none;appearance:none}
+.cy-progress::-webkit-progress-bar{background:var(--sx-edge);border-radius:6px}
+.cy-progress::-webkit-progress-value{background:var(--cy-tone);border-radius:6px}
+#view-timers.timer-oled-active :is(.cy-open,.cy-panel){background:#101419;color:#becbda;border-color:#242930}
+#view-timers.timer-oled-active .cy-panel .sx-muted{color:#acb7c4}
+#view-timers.timer-oled-active .cy-panel{padding:9px 14px;gap:5px}
+.cy-dialog .sx-stack{gap:16px}
+.cy-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:var(--bg-card);border:1px solid var(--sx-edge);border-radius:14px}
+.cy-switch .sx-btn{background:transparent;color:var(--text-secondary);border-color:transparent;min-height:37px;padding:6px}
+.cy-switch .sx-btn[aria-pressed=true]{color:var(--text-main);background:var(--sx-bg);border-color:var(--sx-edge)}
+.cy-fields,.cy-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cy-fields .sx-field{font-weight:600;gap:7px;font-size:13px}
+.cy-fields .sx-input{padding:10px;min-height:47px;font-size:16px!important;font-variant-numeric:tabular-nums}
+.cy-dialog input[type=time]{width:100%;font-size:20px!important;color-scheme:dark}
+[data-theme=light] .cy-dialog input[type=time]{color-scheme:light}
+.cy-schedule{background:var(--bg-card);border-radius:16px;border:1px solid var(--sx-edge);padding:16px;text-align:center}
+.cy-preview{gap:0;margin-bottom:12px;padding-bottom:14px;border-bottom:1px solid var(--sx-edge)}
+.cy-step{display:grid;gap:4px;justify-items:center;font-size:20px;font-variant-numeric:tabular-nums}
+.cy-step+.cy-step{border-inline-start:1px solid var(--sx-edge)}
+.cy-step small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sx-accent);margin-inline-end:6px}
+.cy-step.rest small::before{background:#35be81}
+.cy-schedule>.sx-muted{font-weight:600;font-size:13px}
+.cy-dialog .sx-primary{min-height:48px}
+@media(max-width:580px){
+ #view-timers .cy-tools{width:100%;gap:6px}
+ #view-timers .cy-tools :is(.cy-open,.sx-picker .sx-btn){padding:7px 8px;font-size:12px!important}
+ .cy-fields{gap:7px;grid-template-columns:1fr 1fr 1.05fr}
+ .cy-fields .sx-input{padding:8px 5px}
+ .cy-schedule{padding:13px 8px}
+ .cy-fields .sx-field{font-size:12px}
+ .cy-dialog .sx-stack{gap:12px}
+}
+
+#view-timers.cy-long #timerDisplay{font-size:clamp(36px,14vw,108px)}
+#view-timers.cy-active .cy-panel[data-phase=rest] .cy-phase{color:color-mix(in srgb,var(--cy-tone) 73%,var(--text-main))}
+#view-timers.cy-active .cy-panel .cy-progress::-webkit-progress-value{background:var(--cy-tone)}
+
+#view-timers .timer-duration-controls .cy-tools{width:100%;min-width:0}
+#view-timers .timer-duration-controls .cy-tools .sx-picker .sx-btn{max-width:min(100%,230px)}
+@media(max-height:510px) and (min-width:600px){
+ #view-timers[data-timer-view="exam-oled"] .cy-tools :is(.cy-open,.sx-picker .sx-btn){font-size:12px!important;padding:6px 8px}
+ #view-timers[data-timer-view="exam-oled"] .timer-duration-controls{min-width:0}
+}

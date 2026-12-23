@@ -491,12 +491,13 @@
         function swReset() { clearInterval(swInterval);swInterval=null;swRunning=false;swStartTime=0;swSavedTime=0;durationClock()?.forget('stopwatch');swUpdateDisplay(0);const btn=document.getElementById('swStartBtn');btn.innerText=t('btn_start');btn.style.background="var(--accent-success)";btn.style.color="#121214";saveSwState(); }
 
         let tTime = 0, tInterval = null, tEndTime = 0, tDuration = 0;
-        window.ProcatsTimerState=()=>({remaining:tInterval!==null?Math.max(0,Math.ceil(timerRemainingMs()/1000)):tTime,running:tInterval!==null,endTime:tEndTime,duration:Math.max(tTime,tDuration)});
+        window.ProcatsTimerState=()=>window.ProcatsCycle?.state()??({remaining:tInterval!==null?Math.max(0,Math.ceil(timerRemainingMs()/1000)):tTime,running:tInterval!==null,endTime:tEndTime,duration:Math.max(tTime,tDuration)});
         function tUpdateDisplay() { 
             if(!durationViewVisible('view-timers'))return;
             const timerDisplay = document.getElementById('timerDisplay'); if(!timerDisplay) return; 
-            const m = Math.floor(tTime / 60).toString().padStart(2, '0'); const s = (tTime % 60).toString().padStart(2, '0'); 
-            const text=`${m}:${s}`;if(timerDisplay.innerText!==text)timerDisplay.innerText=text;window.ProcatsTimerViews?.render();
+            const seconds=window.ProcatsCycle?.state()?.remaining??tTime;
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0'); const s = (seconds % 60).toString().padStart(2, '0'); 
+            const text=seconds>=3600&&window.ProcatsCycle?.state()?window.ProcatsTimerViewCore.digits(seconds):m+':'+s;if(timerDisplay.innerText!==text)timerDisplay.innerText=text;window.ProcatsTimerViews?.render();
         }
         function saveTimerState() { appStorage.setItem('procats_timer', JSON.stringify({ isRunning: tInterval !== null, endTime: tEndTime, remainingTime: tTime, duration: tDuration })); }
         
@@ -514,7 +515,7 @@
         function setTimer(minutes) {
             const seconds = Math.round(Number(minutes) * 60);
             if (!Number.isSafeInteger(seconds) || seconds <= 0 || !isTimestamp(Date.now() + seconds * 1000)) return;
-            window.ProcatsTrackTimer?.('stop');window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tTime = seconds; tDuration = seconds;
+            window.ProcatsCycle?.clear();window.ProcatsTrackTimer?.('stop');window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tTime = seconds; tDuration = seconds;
             tUpdateDisplay(); document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
         }
         function setCustomTimer() {
@@ -536,6 +537,7 @@
             if(durationViewVisible('view-timers')){tUpdateDisplay();document.getElementById('timerDisplay').classList.toggle('shake',tTime<=3);}
         }
         function startTimer(isResume = false) {
+            if(!isResume&&window.ProcatsCycle?.resume())return;
             if(tInterval!==null||tTime<=0)return;
             tDuration=Math.max(tTime,tDuration);
             if(!isResume){tEndTime=Date.now()+tTime*1000;durationClock()?.forget('timer');durationClock()?.remaining(tEndTime);}
@@ -543,6 +545,7 @@
             tInterval=setInterval(tickTimer,1000);saveTimerState();window.ProcatsTrackTimer?.('start');tickTimer();
         }
         function pauseTimer() {
+            if(window.ProcatsCycle?.pause())return;
             if (tInterval !== null) {
                 tTime=Math.max(0,Math.ceil(timerRemainingMs()/1000));
                 if (tTime === 0) { finishTimer(); return; }
@@ -550,7 +553,7 @@
             window.ProcatsTrackTimer?.('stop');window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tUpdateDisplay();
             document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
         }
-        function resetTimer() { window.ProcatsTrackTimer?.('stop');
+        function resetTimer() { window.ProcatsCycle?.clear(); window.ProcatsTrackTimer?.('stop');
             window.ProcatsTimerAlerts?.cancel();
             clearInterval(tInterval); tInterval = null; tTime = 0; tEndTime = 0; tDuration = 0; tUpdateDisplay();
             document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
@@ -744,7 +747,7 @@
                 procats_navigation_v1: window.ProcatsMobileNavigation?.get() || ProcatsNavigation.defaults, 'procats-device-settings-v1': ProcatsPreferences.get(),
                 procats_exams_v1: examRecords, procats_exam_selection_v1: getSelectedExams(),
                 procats_sw: {isRunning:swRunning,startTime:swRunning?Date.now():swStartTime,savedTime:Math.floor(stopwatchTime())},
-                procats_timer: {isRunning:tInterval!==null,endTime:tInterval!==null?Date.now()+Math.ceil(timerRemainingMs()):tEndTime,remainingTime:tInterval!==null?Math.max(0,Math.ceil(timerRemainingMs()/1000)):tTime,duration:tDuration}
+                procats_timer: window.ProcatsCycle?.snapshot()??{isRunning:tInterval!==null,endTime:tInterval!==null?Date.now()+Math.ceil(timerRemainingMs()):tEndTime,remainingTime:tInterval!==null?Math.max(0,Math.ceil(timerRemainingMs()/1000)):tTime,duration:tDuration}
             };
             const data = {format: 'procats', version: 2, exportDate: new Date().toISOString()};
             backupJSONKeys.forEach(key => {

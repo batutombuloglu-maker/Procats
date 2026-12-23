@@ -125,3 +125,33 @@ test('journal encrypts dates, titles and long text, checks passwords and detects
  conflict=false;b.remove(ref);assert.equal(data.length,2);assert.equal(db.all('formula')[0].tex,'untouched');
  assert.equal((await openJournal(db,pass)).entries.size,0);
 });
+
+import {phaseAt,validCycle,startAt,resumePlan,studyParts} from '../public/study/cycle-core.js';
+const base=+new Date(2026,11,18,18,0),minute=60000,cycle={start:base,work:50,rest:10,rounds:4,paused:0};
+test('study and breaks begin at exact boundaries, with no trailing break',()=>{
+ assert.ok(validCycle(cycle));
+ assert.equal(phaseAt(cycle,base-1000).phase,'wait');
+ for(let i=0;i<4;i++){
+  const start=base+i*60*minute;
+  assert.equal(phaseAt(cycle,start).remaining,3000);
+  assert.equal(phaseAt(cycle,start+50*minute-1).remaining,1);
+  assert.equal(phaseAt(cycle,start+50*minute).phase,i===3?'done':'rest');
+ }
+ assert.equal(phaseAt(cycle,base+60*minute+3000).remaining,2997);
+ assert.equal(phaseAt(cycle,base+240*minute).phase,'done');
+});
+test('cycles handle pause, skipping missed ticks, overnight plans and malformed data',()=>{
+ const held={...cycle,paused:base+55*minute},now=base+85*minute;
+ assert.equal(phaseAt(held,now).remaining,300);
+ assert.equal(phaseAt(resumePlan(held,now),now+5*minute).phase,'work');
+ assert.equal(phaseAt({...cycle,rounds:0},base+500*60*minute).round,501);
+ assert.equal(startAt('18:00',base+123),base+123);
+ assert.equal(startAt('17:00',base),+new Date(2026,11,19,17,0));
+ assert.throws(()=>startAt('25:00',base));
+ for(const bad of [{work:0},{rest:0},{rounds:-1},{rest:1.5},{work:241},{start:NaN}])assert.ok(!validCycle({...cycle,...bad}));
+});
+test('only study time contributes to the linked subject',()=>{
+ const items=studyParts(cycle,base-5000,base+260*minute);
+ assert.equal(items.length,4);assert.equal(items.reduce((acc,s)=>acc+s.end-s.start,0),200*minute);
+ assert.deepEqual(studyParts(cycle,base+51*minute,base+57*minute),[]);
+});

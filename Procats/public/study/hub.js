@@ -1,3 +1,4 @@
+import {setupCycle} from './cycle.js';
 import {setupDiary} from './diary.js';
 import {tr} from './locale.js';
 import {subjects,dateKey} from './core.js';
@@ -19,6 +20,7 @@ export function startStudy(archive,review,uid){
  panel.append(head,nav,body);root.append(panel);
  const refresh=()=>{if(root.classList.contains('active'))draw()};
  const notes=setupNotes(db,refresh,uid),reports=setupReports(db,review,refresh);
+ setupCycle(reports);
  setupInk(db,review);
  const list=()=>review.rows();
  setupDiary(db,archive);
