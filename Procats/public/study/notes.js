@@ -78,7 +78,7 @@ export function setupNotes(db,refresh,uid){
   bar.append(btn(tr(reading?'Düzenle':'Önizle'),()=>{reading=!reading;draw()},'sx-soft'));
   if(!reading)bar.append(btn(tr('Bağla'),()=>{
    const d=dialog('Not bağla');browse(d.body,obsNotes.filter(x=>x.id!==n.id),x=>card(x.name,'Bağlantı ekle',()=>{d.close();insert('[['+x.name+']]')}),'Not ara',x=>x.name).focus();
-  }),btn('ƒx',()=>formulaEdit(db,refresh,null,null,null,insert)));
+  }),btn('ƒx',()=>formulaEdit(insert)));
   bar.append(btn('⋯',menu));bar.lastChild.setAttribute('aria-label','Not araçları');
  }
  const original=window.renderObsEditor;

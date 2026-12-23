@@ -1,6 +1,5 @@
 import {tr} from './locale.js';
 import katex from 'katex';
-import {subjects,syllabus} from './core.js';
 import {el,box,row,field,input,select,dialog,save,check,btn,small} from './ui.js';
 export function math(tex,inline=false){
  const n=el(inline?'span':'div',inline?'sx-inline':'sx-math');
@@ -32,23 +31,17 @@ export function keypad(area){
  }
  keys.classList.add('sx-keys');return keys;
 }
-export function formulaEdit(db,refresh,subject,topic,prev,insert){
- const d=dialog(tr(insert?'Formül yaz':'Formül düzenleyici'),true);
- const sub=select(subjects,subject),name=input('Örn. Yaylı sarkaç',prev?.title),tag=input(tr('Konu'),topic),editor=input(tr('Formülü yaz veya yapıştır'),prev?.tex,'area'),note=input('Semboller ve açıklama',prev?.note);
- const choices=el('datalist');choices.id='sx-suggestions';tag.setAttribute('list',choices.id);
- const suggest=()=>choices.replaceChildren(...syllabus[sub.value].split('|').map(t=>new Option(t,t)));sub.onchange=()=>{tag.value='';suggest()};suggest();
+export function formulaEdit(insert){
+ const d=dialog(tr('Formül yaz'),true);
+ const editor=input(tr('Formülü yaz veya yapıştır'),'','area');
  const out=box('sx-block');editor.maxLength=1600;editor.rows=2;
  editor.oninput=()=>{out.replaceChildren(editor.value?math(editor.value):small('Önizleme burada görünecek.'))};editor.oninput();
- if(!insert)d.body.append(box('sx-grid',field(tr('Ders'),sub),field(tr('Konu'),tag)),choices,field(tr('Formül adı'),name));
  d.body.append(keypad(editor),editor,out);
- if(!insert)d.body.append(field(tr('Not'),note));
  save(d,()=>{
   const tex=editor.value.trim().replace(/^\${1,2}|\${1,2}$/g,'').trim().replace(/\n/g,' ');
   check(tex&&!math(tex).classList.contains('sx-invalid'),'Formülü kontrol et. Parantezleri kapattığından emin ol.');
-  if(insert)return insert('$'+tex+'$');
-  check(name.value.trim()&&tag.value.trim(),'Konu ve formül adını doldur.');
-  db.put('formula',{subject:sub.value,topic:tag.value.trim(),title:name.value.trim(),tex,note:note.value},prev?.id?prev:null);refresh();
- },insert?'Nota ekle':'Kaydet');
+  insert('$'+tex+'$');
+ },'Nota ekle');
 }
 export function setupMath(){
  window.ProcatsStudyMath=node=>{if(node.textContent.includes('$'))node.replaceChildren(marked(node.textContent))};

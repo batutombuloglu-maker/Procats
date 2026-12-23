@@ -189,5 +189,5 @@ export function setupReports(db,review,refresh){
   dates.forEach((d,i)=>block.append(meter(new Date(d+'T12:00').toLocaleDateString('tr-TR',{weekday:'long'}),series[i],Math.max(...series),' dk')));
   body.append(block,btn(tr('Raporu indir'),()=>download('Procats-'+dates[0]+'.csv','\ufeff'+[...stats,...dates.map((d,i)=>[d,series[i]])].map(x=>x.join(';')).join('\r\n'),'text/csv')));
  }
- return {update,draw:(page,body)=>[timeline,analyses,weekly][page-2](body)};
+ return {update,draw:(page,body)=>[timeline,analyses,weekly][page-1](body)};
 }

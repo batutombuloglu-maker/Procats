@@ -1,9 +1,10 @@
+import {setupDiary} from './diary.js';
 import {tr} from './locale.js';
-import {subjects,formulas,dateKey} from './core.js';
+import {subjects,dateKey} from './core.js';
 import {el,box,row,split,stack,small,title,btn,field,input,select,dialog,save,check,card,browse,toast} from './ui.js';
 import {isMistake,mistakeLabel} from './mistakes.js';
 import {records} from './records.js';
-import {math,formulaEdit,setupMath} from './math.js';
+import {setupMath} from './math.js';
 import {setupReports} from './reports.js';
 import {setupNotes} from './notes.js';
 import {setupInk} from './ink.js';
@@ -11,7 +12,7 @@ export function startStudy(archive,review,uid){
  setupMath();
  const db=records(archive),root=document.getElementById('view-study');
  const panel=box('sx sx-panel'),nav=box('sx-tabs'),body=stack();
- const pages=['Yanlış defteri','Formüller','Zaman çizelgesi','Analiz','Haftalık rapor'];
+ const pages=['Yanlış defteri','Zaman çizelgesi','Analiz','Haftalık rapor'];
  let page=0,subject='Tümü',pendingOnly=false,query='';
  const searchButton=btn(tr('Tümünde ara'),()=>search(),'sx-search');searchButton.prepend(el('span','','⌕ '));searchButton.append(el('kbd','','Ctrl K'));
  const head=split(stack(small('PROCATS'),el('h1','',tr('Çalışma Merkezi'))),searchButton);
@@ -20,14 +21,13 @@ export function startStudy(archive,review,uid){
  const notes=setupNotes(db,refresh,uid),reports=setupReports(db,review,refresh);
  setupInk(db,review);
  const list=()=>review.rows();
- const library=()=>[...db.all('formula'),...formulas];
+ setupDiary(db,archive);
  function go(i){page=i;draw();root.scrollTop=0}
  pages.forEach((name,i)=>nav.append(btn(tr(name),()=>go(i))));
  function draw(){
   [...nav.children].forEach((n,i)=>n.setAttribute('aria-pressed',String(i===page)));
   body.replaceChildren();
   if(page===0)mistakes();
-  else if(page===1)showFormulas();
   else reports.draw(page,body);
  }
  function taskCard(t){
@@ -60,22 +60,12 @@ export function startStudy(archive,review,uid){
   if(query){search.value=query;search.oninput()}
   if(!(pendingOnly?today:matches).length)body.lastChild.firstChild.textContent=pendingOnly?tr('Bugün bekleyen yanlış yok.'):tr('Tekrar çözmek istediğin soruyu fotoğraf veya not olarak ekle.');
  }
- function formulaCard(f){
-  const b=btn('',()=>{const d=dialog(f.title);d.body.append(small(f.subject+' · '+f.topic),math(f.tex),el('p','',f.note),row(btn(tr('Kopyala'),async()=>{try{await navigator.clipboard.writeText(f.tex);toast('Kopyalandı')}catch{d.body.append(input('',f.tex))}}),btn(tr('Tekrara ekle'),()=>{d.close();review.newTopic(f.subject,f.topic,'$'+f.tex+'$\n'+f.note)}),btn(f.id?'Düzenle':'Kopyasını düzenle',()=>{d.close();formulaEdit(db,refresh,f.subject,f.topic,f)})));
-   if(f.id)d.body.append(btn(tr('Sil'),()=>{if(confirm('Formül silinsin mi?')){db.remove(f);d.close();draw()}}));
-  },'sx-formula');
-  b.append(small(f.subject+' · '+f.topic),title(f.title),math(f.tex));return b;
- }
- function showFormulas(){
-  body.append(split(title(tr('Formül kütüphanesi')),btn(tr('＋ Formül ekle'),()=>formulaEdit(db,refresh,subject==='Tümü'?subjects[0]:subject,''),'sx-primary')));
-  browse(body,library(),formulaCard,'Formül, ders veya konu ara',f=>[f.subject,f.topic,f.title,f.tex,f.note].join(' '));
- }
  const cards=()=>db.rows().filter(r=>r.source==='procats:collection:v1:card').map(r=>({...r,title:r.question}));
  function collectionCard(c){return card(c.title,'Bilgi Koleksiyonu',()=>{switchView('collection');window.ProcatsOpenCard?.(c.id)})}
  function search(){
   const d=dialog(tr('Tümünde ara'),true);
-  const data=[...obsNotes.map(n=>[n.name,n.content,'Serbest Plan',()=>notes.open(n.id)]),...list().map(r=>[r.question,r.answer+' '+r.category.join(' '),isMistake(r)?'Yanlış defteri':'Tekrar Planı',()=>review.open(r.id)]),...cards().map(c=>[c.title,c.answer,'Bilgi kartı',()=>collectionCard(c).click()]),...tasks.map(t=>[t.title,t.desc,'Görev',()=>taskCard(t).click()]),...library().map(f=>[f.title,f.topic+' '+f.subject,'Formül',()=>formulaCard(f).click()])];
-  browse(d.body,data,x=>card(x[0],x[2],()=>{d.close();x[3]()}),'Konu, not, görev, kart veya formül',x=>x.slice(0,3).join(' ')).focus();
+  const data=[...obsNotes.map(n=>[n.name,n.content,'Serbest Plan',()=>notes.open(n.id)]),...list().map(r=>[r.question,r.answer+' '+r.category.join(' '),isMistake(r)?'Yanlış defteri':'Tekrar Planı',()=>review.open(r.id)]),...cards().map(c=>[c.title,c.answer,'Bilgi kartı',()=>collectionCard(c).click()]),...tasks.map(t=>[t.title,t.desc,'Görev',()=>taskCard(t).click()])];
+  browse(d.body,data,x=>card(x[0],x[2],()=>{d.close();x[3]()}),'Konu, not, görev veya kart',x=>x.slice(0,3).join(' ')).focus();
  }
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open],.modal-overlay.active')&&!document.body.classList.contains('auth-locked')){e.preventDefault();search()}});
  let previous='';

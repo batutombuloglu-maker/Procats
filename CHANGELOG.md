@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.6](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.6) · Private journal
+
+Write a daily entry in a journal protected by its own passphrase.
+
+- Entries are encrypted on the device before synchronization. The journal locks when you leave it, switch away from the app or remain idle for five minutes.
+- Keep your journal passphrase safe. Account recovery cannot restore a forgotten journal passphrase.
+- The standalone Formulas tab has been removed. Inline equations remain available in notes.
+
+[Compare with 2.2.5](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.5...v2.2.6)
+
 ## [2.2.5](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.5) · A separate mistake journal and shared timeline
 
 Log time and question counts once, from either Tasks or Timeline.

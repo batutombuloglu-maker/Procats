@@ -10,7 +10,7 @@ const exact={"closeCustomPrompt(false)":function(event){closeCustomPrompt(false)
 "switchView('exams')":function(event){switchView('exams')},
 "switchView('lists')":function(event){switchView('lists')},
 "switchView('collection')":function(event){switchView('collection')},
-"switchView('study')":function(){switchView('study')},
+"switchView('diary')":function(){switchView('diary')},"switchView('study')":function(){switchView('study')},
 "switchView('review')":function(event){switchView('review')},
 "switchView('knowledge')":function(event){switchView('knowledge')},
 "if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('exams');}":function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('exams');}},

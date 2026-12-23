@@ -6,13 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.5
+## What's new in 2.2.6
 
-Log time and question counts once, from either Tasks or Timeline.
+Write a daily entry in a journal protected by its own passphrase.
 
-- Timeline follows the selected day and task order. The weekly report combines task records with standalone sessions.
-- The mistake journal groups questions by subject and runs its own schedule on days 3, 7, 14 and 30, then every 30 days.
-- Study Hub opens on the mistake journal. The Topics tab has been removed.
+- Entries are encrypted on the device before synchronization. The journal locks when you leave it, switch away from the app or remain idle for five minutes.
+- Keep your journal passphrase safe. Account recovery cannot restore a forgotten journal passphrase.
+- The standalone Formulas tab has been removed. Inline equations remain available in notes.
 
 ## A study day in Procats
 
@@ -30,6 +30,7 @@ Log time and question counts once, from either Tasks or Timeline.
 - **Study Hub** brings together a mistake journal, session history and weekly reports. Press **Ctrl+K** to search the workspace.
 - **Free Plan** supports links between notes, backlinks and inline math.
 - **Review Plan** keeps original images for zooming and offers optional adaptive scheduling.
+- **Journal** encrypts entries on your device. Keep the separate journal passphrase safe.
 
 ## Build locally
 

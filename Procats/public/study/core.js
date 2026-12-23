@@ -46,17 +46,3 @@ export function timeSlices(start,end){
  while(start<end){const d=new Date(start);d.setHours(24,0,0,0);const until=Math.min(+d,end);result.push({date:dateKey(start),start,end:until});start=until;}
  return result;
 }
-export const formulas=[
- ['AYT Fizik','Basit Harmonik Hareket','Yaylı sarkacın periyodu','T=2\\pi\\sqrt{\\frac{m}{k}}','m kütle, k yay sabiti.'],
- ['AYT Fizik','Basit Harmonik Hareket','İvme','a=-\\omega^2 x','x denge noktasından uzaklık.'],
- ['AYT Fizik','Basit Harmonik Hareket','En büyük hız','v_{max}=\\omega A','A genlik.'],
- ['AYT Fizik','Çembersel Hareket','Merkezcil ivme','a=\\frac{v^2}{r}','r yarıçap, v çizgisel hız.'],
- ['TYT Fizik','Enerji','Kinetik enerji','E_k=\\frac{1}{2}mv^2',''],
- ['TYT Fizik','Elektrik ve Manyetizma','Ohm yasası','V=I R',''],
- ['AYT Matematik','Trigonometri','Temel özdeşlik','\\sin^2 x+\\cos^2 x=1',''],
- ['AYT Matematik','Türev','Kuvvet kuralı','\\frac{d}{dx} x^n=n x^{n-1}',''],
- ['AYT Matematik','İntegral','Kuvvet integrali','\\int x^n dx=\\frac{x^{n+1}}{n+1}+C','n ≠ −1'],
- ['TYT Matematik','İkinci Dereceden Denklemler','Kökler','x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}','a ≠ 0'],
- ['AYT Kimya','Gazlar','İdeal gaz denklemi','PV=nRT','T mutlak sıcaklık.'],
- ['TYT Kimya','Kimyasal Hesaplamalar','Mol sayısı','n=\\frac{m}{M}','M mol kütlesi.']
-].map(([subject,topic,title,tex,note])=>({subject,topic,title,tex,note}));

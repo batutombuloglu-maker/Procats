@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import katex from 'katex';
 import '../public/knowledge-core.js';
 import {records} from '../public/study/records.js';
-import {scoreReview,intervals,week,links,timeSlices,dateKey,average,formulas,syllabus,fold} from '../public/study/core.js';
+import {scoreReview,intervals,week,links,timeSlices,dateKey,average,syllabus,fold} from '../public/study/core.js';
 test('adaptive grades map to local calendar days and count lapses',()=>{
  const at=+new Date(2026,11,30,17,35),r={interval:0,count:2,lapses:1};
  assert.deepEqual(intervals(r),[1,3,7,14]);
@@ -32,11 +32,8 @@ test('Turkish search and note links',()=>{
  assert.equal(fold(' İŞLEM '),'islem');
  assert.deepEqual(links('[[ Çember ]] ile [[Doğru]]\n[[eksik'),['Çember','Doğru']);
 });
-test('all sample formulae match starter topics and render offline',()=>{
- for(const f of formulas){
-  assert.ok(syllabus[f.subject].split('|').includes(f.topic));
-  assert.match(katex.renderToString(f.tex,{strict:'error',trust:false}),/katex/);
- }
+test('inline math in notes still renders offline',()=>{
+ assert.match(katex.renderToString('x^2',{strict:'error',trust:false}),/katex/);
 });
 test('study records preserve unrelated cards and reject stale edits',()=>{
  const C=globalThis.ProcatsKnowledgeCore;
@@ -98,4 +95,33 @@ test('pasting a plan resets recorded work without modifying the source task',()=
  const days=[{id:100,date:'2026-12-14'}];
  const result=ProcatsPlanning.paste(days,[task],[task],'2026-12-15',()=>99);
  assert.deepEqual(result.tasks.map(t=>[t.studyMinutes,t.studyQuestions]),[[105,36],[0,0]]);
+});
+
+import {openJournal,configured,entryId} from '../public/study/journal-store.js';
+test('journal encrypts dates, titles and long text, checks passwords and detects stale or altered data',async()=>{
+ let data=[],conflict=false;
+ const db=records({get:()=>structuredClone(data),commit:next=>data=next,getState:()=>({conflict})});
+ db.put('formula',{tex:'untouched'});
+ const pass='journal test key 123',ref=entryId();
+ assert.equal(configured(db),false);
+ await assert.rejects(openJournal(db,'123',true));
+ const a=await openJournal(db,pass,true);
+ assert.equal(configured(db),true);
+ const e={date:'2026-12-15',title:'Saklı başlık',body:'Bugün yazdım. 🌱\n'.repeat(1600)};
+ await a.write(ref,e);assert.ok(data.length>4);
+ for(const s of [pass,e.date,e.title,'Bugün'])assert.ok(!JSON.stringify(data).includes(s));
+ await assert.rejects(openJournal(db,'definitely wrong'),/password/);
+ const b=await openJournal(db,pass);
+ assert.deepEqual(b.entries.get(ref),e);
+ const prev=JSON.parse(data[2].answer);
+ await b.write(ref,{...e,body:'Daha kısa'});assert.equal(data.length,3);
+ assert.notEqual(JSON.parse(data[2].answer).iv,prev.iv);
+ await assert.rejects(a.write(ref,e),/changed/);
+ const last=data[2].answer;
+ const t=JSON.parse(last);t.data=(t.data.startsWith('A')?'B':'A')+t.data.slice(1);
+ data[2].answer=JSON.stringify(t);await assert.rejects(openJournal(db,pass));
+ data[2].answer=last;
+ conflict=true;assert.throws(()=>b.remove(ref));assert.equal(data.length,3);
+ conflict=false;b.remove(ref);assert.equal(data.length,2);assert.equal(db.all('formula')[0].tex,'untouched');
+ assert.equal((await openJournal(db,pass)).entries.size,0);
 });

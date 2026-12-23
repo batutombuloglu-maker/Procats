@@ -19,7 +19,7 @@ const labels={
 'Tekrar ve yanlışlar':['Reviews and mistakes','Wiederholungen und Fehler'],'Serbest Plan':['Free Plan','Freier Plan'],
 'Günlük görevler':['Daily tasks','Tagesaufgaben'],'Bilgi kartları':['Cards','Karten'],'Çalışma geçmişi':['Study history','Lernverlauf'],
 'Henüz kayıt yok.':['No entries yet.','Noch keine Einträge.'],'Kayıt bulunamadı.':['No results.','Keine Treffer.'],
-'Konu, not, görev, kart veya formül':['Topic, note, task, card or formula','Thema, Notiz, Aufgabe, Karte oder Formel'],
+'Konu, not, görev veya kart':['Topic, note, task or card','Thema, Notiz, Aufgabe oder Karte'],
 'Formül kütüphanesi':['Formula library','Formelsammlung'],'＋ Formül ekle':['＋ Formula','＋ Formel'],
 'Formül, ders veya konu ara':['Find a formula, subject or topic','Formel, Fach oder Thema suchen'],
 'Kopyala':['Copy','Kopieren'],'Tekrara ekle':['Add to reviews','Zur Wiederholung'],'Düzenle':['Edit','Bearbeiten'],
