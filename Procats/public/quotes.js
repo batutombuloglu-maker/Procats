@@ -198,5 +198,193 @@ window.ProcatsQuotes = [
   {
     "text": "Başka hangi öğretmenin gelmesini bekliyorsun ki kendini düzeltmeyi hâlâ erteliyorsun?",
     "author": "Epiktetos"
+  },
+  {
+    "text": "Başkalarını yenen güçlüdür; kendini yenen ise kudretlidir.",
+    "author": "Lao Tzu"
+  },
+  {
+    "text": "Deha, yüzde bir ilham ve yüzde doksan dokuz terdir.",
+    "author": "Thomas Edison"
+  },
+  {
+    "text": "Yararlı davranışlarını mümkün olduğunca erken alışkanlık hâline getir.",
+    "author": "William James"
+  },
+  {
+    "text": "Yararlı olanı yapmak için başkalarının ne söyleyeceğine aldırma.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "text": "Tembellik her şeyi zorlaştırır, çalışkanlık ise kolaylaştırır.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "Yapacağın işi yönet; işinin seni yönetmesine izin verme.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "Sözlerinde ölçülü, davranışlarında ise gayretli ol.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Kendine güven.",
+    "author": "Ralph Waldo Emerson"
+  },
+  {
+    "text": "Bir şeyi yapmak sana zor geliyor diye onun insan için imkânsız olduğunu düşünme.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "text": "Büyük işler güçle değil, azimle başarılır.",
+    "author": "Samuel Johnson"
+  },
+  {
+    "text": "Hiçbir büyük şey bir anda meydana gelmez.",
+    "author": "Epiktetos"
+  },
+  {
+    "text": "Yolun üzerindeki engel, o yolda ilerlemene yardımcı olur.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "text": "Başarısız olduğunda cesaretini kaybetme; yeniden başla.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "text": "Güçlükler yüzünden kendimize güvenmiyor değiliz; kendimize güvenmediğimiz için güçlük çekiyoruz.",
+    "author": "Seneca"
+  },
+  {
+    "text": "Bir kırlangıçla yaz gelmez.",
+    "author": "Aristoteles"
+  },
+  {
+    "text": "İnsan, güçlüklerle karşılaşmadan kendi gücüne tam anlamıyla güvenemez.",
+    "author": "Seneca"
+  },
+  {
+    "text": "Çalışmak ve daima başarı aramak, herkes için esas olmalıdır.",
+    "author": "Mustafa Kemal Atatürk"
+  },
+  {
+    "text": "Biz ertelerken hayat hızla geçip gidiyor.",
+    "author": "Seneca"
+  },
+  {
+    "text": "Kaybedilen zaman bir daha bulunamaz.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "Hayatı seviyorsan zamanı boşa harcama; çünkü hayat zamandan oluşur.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "Daha iyi zamanları beklemek yerine, içinde bulunduğumuz zamanı daha iyi hâle getirebiliriz.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "Bir dakikadan bile emin değilsen bir saati boşa harcama.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "text": "İnsanın gerçekten sahip olduğu tek zaman, içinde bulunduğu andır.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "text": "Kendini düzeltmeyi ertelemek için daha hangi öğretmeni bekliyorsun?",
+    "author": "Epiktetos"
+  },
+  {
+    "text": "Bir dağ, küçük bir toprak yığınından yükselir.",
+    "author": "Lao Tzu"
+  },
+  {
+    "text": "Kucaklanamayacak kadar büyük bir ağaç, küçücük bir filizden doğar.",
+    "author": "Lao Tzu"
+  },
+  {
+    "text": "Öğrenmeye kendini adayan kişi, bilgisini her geçen gün artırır.",
+    "author": "Lao Tzu"
+  },
+  {
+    "text": "İyi bir zihne sahip olmak yeterli değildir; önemli olan onu doğru kullanmaktır.",
+    "author": "René Descartes"
+  },
+  {
+    "text": "Düşünmeden öğrenmek boşuna emektir; öğrenmeden düşünmek ise tehlikelidir.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Yapabilmek için öğrenmemiz gereken şeyleri, onları yaparak öğreniriz.",
+    "author": "Aristoteles"
+  },
+  {
+    "text": "İsteksizce çalışmak hafızayı zayıflatır; öğrenilenler akılda kalmaz.",
+    "author": "Leonardo da Vinci"
+  },
+  {
+    "text": "Uzun zamandır öğrenmiyor diye öğrenmeyi reddetmekten daha büyük bir budalalık olabilir mi?",
+    "author": "Seneca"
+  },
+  {
+    "text": "Bir şeyi bildiğinde bildiğini, bilmediğinde bilmediğini kabul etmek gerçek bilgidir.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Okumak insanı donanımlı, tartışmak hazırcevap, yazmak ise titiz yapar.",
+    "author": "Francis Bacon"
+  },
+  {
+    "text": "Zihnin kusurları, uygun çalışmalarla giderilebilir.",
+    "author": "Francis Bacon"
+  },
+  {
+    "text": "Hataların olduğunda onları düzeltmekten korkma.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Çalışmak demek, boşuna yorulmak, terlemek değildir.",
+    "author": "Mustafa Kemal Atatürk"
+  },
+  {
+    "text": "Hayallerinin yönünde güvenle ilerleyen ve hayal ettiği hayatı yaşamaya çalışan insan, beklemediği başarılara ulaşır.",
+    "author": "Henry David Thoreau"
+  },
+  {
+    "text": "Başkalarını tanımak bilgelik, kendini tanımak aydınlanmadır.",
+    "author": "Lao Tzu"
+  },
+  {
+    "text": "İyi insanları gördüğünde onlar gibi olmaya çalış; aksi durumda kendini sorgula.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Bir makama sahip olmamayı değil, o makama layık olmayı düşün.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "İnsan neyi başarabileceğini denemeden bilemez.",
+    "author": "Ralph Waldo Emerson"
+  },
+  {
+    "text": "Öğrenmenin ve öğrendiklerini düzenli olarak uygulamanın verdiği mutluluk ne güzeldir.",
+    "author": "Konfüçyüs"
+  },
+  {
+    "text": "Hayatta en gerçek yol gösterici bilimdir, tekniktir.",
+    "author": "Mustafa Kemal Atatürk"
+  },
+  {
+    "text": "Başına gelen her olayda, onu nasıl değerlendirebileceğini kendine sor.",
+    "author": "Epiktetos"
+  },
+  {
+    "text": "İnsan, gönlünü işine verdiğinde ve elinden geleni yaptığında huzur duyar.",
+    "author": "Ralph Waldo Emerson"
+  },
+  {
+    "text": "Önündeki işe ciddiyetle, gayretle ve sakinlikle odaklan; başka hiçbir şeyin dikkatini dağıtmasına izin verme.",
+    "author": "Marcus Aurelius"
   }
 ];

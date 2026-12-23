@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.0](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.0) · Multiple review photos and shuffled reflections
+
+Keep several pages of handwritten work together under one topic.
+
+- Attach multiple photos and open a larger preview without leaving the review.
+- The home screen draws from 97 reflections, including 47 new entries. Each launch shows an unseen one until the set is exhausted.
+- Switching languages or returning to the same window keeps the current reflection.
+
+[Compare with 2.1.9](https://github.com/batutombuloglu-maker/Procats/compare/v2.1.9...v2.2.0)
+
 ## [2.1.9](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.1.9) · Review categories and the OLED timer
 
 Start with the topics due today, even when your library spans multiple subjects.

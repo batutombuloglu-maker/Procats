@@ -402,8 +402,8 @@
         #syncStatus{position:fixed;bottom:8px;right:16px;z-index:60;max-width:calc(100vw - 88px);border:0;border-radius:8px;background:var(--bg-card);color:var(--text-secondary);font-size:12px;padding:5px 9px;cursor:pointer}
         #syncModal .modal-actions{flex-wrap:wrap}#syncModal p{line-height:1.6;margin:14px 0}#syncModal button{font-size:14px}#syncAccount{overflow-wrap:anywhere}
     </style>
-<link rel="stylesheet" href="/mobile.css?v=2.1.9">
-<link rel="stylesheet" href="/account.css?v=2.1.9"><link rel="stylesheet" href="/weekly-summary.css?v=2.1.9">
+<link rel="stylesheet" href="/mobile.css?v=2.2.0">
+<link rel="stylesheet" href="/account.css?v=2.2.0"><link rel="stylesheet" href="/weekly-summary.css?v=2.2.0">
 <link rel="stylesheet" href="/experience.css">
 <link rel="stylesheet" href="/release.css">
 <link rel="stylesheet" href="/upgrade.css">
@@ -418,7 +418,7 @@
 <link rel="stylesheet" href="/locale.css">
     <link rel="stylesheet" href="/collection.css">
 <link rel="stylesheet" href="/home-widgets.css">
-<link rel="stylesheet" href="/review-plan.css"></head>
+<link rel="stylesheet" href="/review-plan.css"></head> 
 <body class="auth-locked">
 <div id="authRoot"><section class="launch-screen" role="status" aria-live="polite"><div class="launch-logo">P</div><h1>Procats</h1><p id="launchMessage">Kayıtların açılıyor…</p><div class="launch-track" aria-hidden="true"><span></span></div></section></div> 
 
@@ -570,8 +570,18 @@
   </form>
  </dialog>
 
- <dialog id="rpEditor" aria-labelledby="rpEditHeading"><form id="rpForm"><h2 id="rpEditHeading">Konu ekle</h2><label>Ders<select id="rpSubject"></select></label><label>Kategori<select id="rpCategory"></select></label><label>Konu başlığı<input id="rpTitle" required maxlength="160" placeholder="Örn. Elektrik alanı"></label><label>Hatırlamak istediğin bilgi<textarea id="rpNote" rows="7" maxlength="12000" placeholder="Notunu yaz veya yapıştır…"></textarea></label><div class="rp-tools"><label>Fotoğraf ekle<input id="rpFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="rp-camera">Fotoğraf çek<input id="rpCamera" type="file" capture="environment" accept="image/*"></label><button id="rpRemoveImg" type="button">Fotoğrafı kaldır</button></div><p id="rpImgStatus" role="status"></p><footer><button type="button" id="rpCancel">Vazgeç</button><button id="rpSave">Kaydet</button></footer></form></dialog>
- <dialog id="rpReader" aria-labelledby="rpReadingTitle"><header><span id="rpMeta"></span><small id="rpProgress"></small><button id="rpExpand" type="button">Odak görünümü</button><button id="rpClose" type="button" aria-label="Kapat">×</button></header><div id="rpScroll"><h2 id="rpReadingTitle"></h2><p id="rpText"></p><img id="rpPicture" alt="Konuya eklenen fotoğraf" hidden></div><footer><button id="rpEdit">Düzenle</button><button id="rpDelete">Sil</button><button id="rpDone">Tekrar ettim</button></footer></dialog>
+ <dialog id="rpEditor" aria-labelledby="rpEditHeading"><form id="rpForm"><h2 id="rpEditHeading">Konu ekle</h2><label>Ders<select id="rpSubject"></select></label><label>Kategori<select id="rpCategory"></select></label><label>Konu başlığı<input id="rpTitle" required maxlength="160" placeholder="Örn. Elektrik alanı"></label><label>Hatırlamak istediğin bilgi<textarea id="rpNote" rows="7" maxlength="12000" placeholder="Notunu yaz veya yapıştır…"></textarea></label><div class="rp-tools">
+  <label><span aria-hidden="true">＋</span> Fotoğraf ekle<input id="rpFile" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+  <label class="rp-camera">Fotoğraf çek<input id="rpCamera" type="file" capture="environment" accept="image/*"></label>
+ </div>
+ <div id="rpThumbs" class="rp-gallery"></div>
+ <p id="rpImgStatus" role="status"></p><footer><button type="button" id="rpCancel">Vazgeç</button><button id="rpSave">Kaydet</button></footer></form></dialog>
+ <dialog id="rpReader" aria-labelledby="rpReadingTitle"><header><span id="rpMeta"></span><small id="rpProgress"></small><button id="rpExpand" type="button">Odak görünümü</button><button id="rpClose" type="button" aria-label="Kapat">×</button></header><div id="rpScroll"><h2 id="rpReadingTitle"></h2><p id="rpText"></p><div id="rpPhotos" class="rp-gallery"></div></div><footer><button id="rpEdit">Düzenle</button><button id="rpDelete">Sil</button><button id="rpDone">Tekrar ettim</button></footer></dialog>
+ <dialog id="rpPreview" aria-label="Fotoğraf önizleme">
+  <header><strong id="rpPosition" aria-live="polite"></strong><button type="button" id="rpZoom" aria-pressed="false">Büyüt</button><button type="button" id="rpDismiss" aria-label="Önizlemeyi kapat" autofocus>×</button></header>
+  <div id="rpCanvas" tabindex="0"><img id="rpFull" alt=""></div>
+  <footer><button type="button" id="rpPrev">← Önceki</button><button type="button" id="rpNext">Sonraki →</button></footer>
+ </dialog>
 </section>
 
         <section id="view-collection" class="view" aria-labelledby="collectionTitle">

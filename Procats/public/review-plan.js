@@ -3,6 +3,36 @@ import {LocalNotifications} from '@capacitor/local-notifications';
 import {Capacitor} from '@capacitor/core';
 
 const source='procats:study-review:v1';
+// Retain the original cover on the topic. Extra photos use the same bounded
+// image format and travel with the topic in a single archive commit.
+const photoSource='procats:study-photo:v1';
+const attachedTo=(row,id)=>row.source===photoSource && row.related[0]===id;
+const attachments=(all,id)=>all.filter(row=>attachedTo(row,id)).sort((a,b)=>Number(a.origin)-Number(b.origin));
+export function reviewImages(all,topic){
+ if(!topic)return [];
+ return [topic.image,...attachments(all,topic.id).map(row=>row.image)].filter(Boolean);
+}
+export function withReviewImages(all,topic,images){
+ const extra=attachments(all,topic.id);
+ const used=new Set(all.map(row=>row.id));
+ used.add(topic.id);
+ const records=images.slice(1).map((image,index)=>{
+  const prior=extra[index];
+  if(prior?.image===image)return prior;
+  let id=prior?.id;
+  if(!id){
+   id=Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000;
+   while(used.has(id))id++;
+   used.add(id);
+  }
+  return ProcatsKnowledgeCore.make({id,source:photoSource,question:'Fotoğraf',answer:'📷',
+   origin:String(index+1),image,related:[topic.id]},Date.now(),prior);
+ });
+ const next=all.filter(row=>!attachedTo(row,topic.id));
+ const index=next.findIndex(row=>row.id===topic.id);
+ next.splice(Math.max(0,index),index<0?0:1,{...topic,image:images[0]||''},...records);
+ return next;
+}
 const milestones=[3,7,14,30];
 const subjects=['TYT Matematik','TYT Fizik','TYT Kimya','TYT Biyoloji','TYT Türkçe','TYT Sosyal Bilimler','AYT Matematik','AYT Fizik','AYT Kimya','AYT Biyoloji','AYT Edebiyat','AYT Sosyal Bilimler','Diğer'];
 const day=(timestamp,plus=0)=>{const d=new Date(timestamp);d.setHours(0,0,0,0);d.setDate(d.getDate()+plus);return +d;};
@@ -32,7 +62,7 @@ export function reminders(rows,uid,now=Date.now()){
 export function startReview(store,uid){
  const $=id=>document.getElementById(id), native=Capacitor.getPlatform()==='android';
  const form=$('rpForm'),reader=$('rpReader'),editor=$('rpEditor'),status=$('rpStatus');
- let current=null,editing=null,image='',loading=false,signature=null,queue=Promise.resolve(),pendingOpen=null;
+ let current=null,editing=null,images=[],loading=false,signature=null,queue=Promise.resolve(),pendingOpen=null;
  const commit=all=>{const state=store.getState();if(state.invalid||state.conflict)throw Error('archive-locked');ProcatsKnowledgeCore.pack(all);store.commit(all);};
  const rows=()=>store.get().filter(r=>r.source===source);
  const button=(text,action)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=action;return b;};
@@ -225,26 +255,114 @@ const categorySource = 'procats:study-category:v1';
   }
  }
 
- function edit(r){
-  editing=r;image=r?.image||'';form.reset();setupSelection(r);
-  $('rpTitle').value=r?.question||'';$('rpNote').value=r?.answer==='📷'?'':r?.answer||'';
-  $('rpEditHeading').textContent=r?'Konuyu düzenle':'Konu ekle';$('rpImgStatus').textContent=image?'Fotoğraf eklendi':'';
-  editor.showModal();
+ const preview=$('rpPreview'),canvas=$('rpCanvas'),full=$('rpFull');
+ let slides=[],position=0,editSession=0;
+ function zoom(on){
+  canvas.classList.toggle('zoomed',on);
+  $('rpZoom').textContent=on?'Sığdır':'Büyüt';
+  $('rpZoom').setAttribute('aria-pressed',String(on));
+  canvas.scrollLeft=on?(canvas.scrollWidth-canvas.clientWidth)/2:0;
+  canvas.scrollTop=on?(canvas.scrollHeight-canvas.clientHeight)/2:0;
  }
+ function slide(index){
+  position=(index+slides.length)%slides.length;
+  full.src=slides[position];
+  full.alt='Konu fotoğrafı '+(position+1);
+  $('rpPosition').textContent=(position+1)+' / '+slides.length;
+  $('rpPrev').parentElement.hidden=slides.length===1;
+  zoom(false);
+ }
+ function showPhoto(list,index){
+  slides=list.slice();
+  slide(index);
+  preview.showModal();
+ }
+ $('rpDismiss').onclick=()=>preview.close();
+ $('rpPrev').onclick=()=>slide(position-1);
+ $('rpNext').onclick=()=>slide(position+1);
+ $('rpZoom').onclick=full.onclick=()=>zoom(!canvas.classList.contains('zoomed'));
+ preview.onkeydown=e=>{
+  if(slides.length<2 || canvas.classList.contains('zoomed'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();slide(position+(e.key==='ArrowRight'?1:-1));
+  }
+ };
+ preview.onclose=()=>{slides=[];full.removeAttribute('src');};
+ function gallery(root,list,editable=false){
+  root.replaceChildren();
+  list.forEach((uri,index)=>{
+   const frame=document.createElement('div');
+   const show=button('',()=>showPhoto(list,index));
+   show.className='rp-photo';
+   show.setAttribute('aria-label','Fotoğrafı önizle · '+(index+1)+' / '+list.length);
+   const img=new Image();
+   img.alt='Konu fotoğrafı '+(index+1);img.src=uri;
+   if(!editable && !index)img.id='rpPicture';
+   show.append(img);
+   frame.append(show);
+   if(editable){
+    const remove=button('×',()=>{
+     images.splice(index,1);refreshPhotos();
+     $('rpImgStatus').textContent='';
+    });
+    remove.className='rp-remove';
+    remove.setAttribute('aria-label',(index+1)+'. fotoğrafı kaldır');
+    frame.append(remove);
+   }
+   root.append(frame);
+  });
+ }
+ function refreshPhotos(){gallery($('rpThumbs'),images,true);}
+ function busy(value){
+  loading=value;
+  for(const id of ['rpSave','rpFile','rpCamera'])$(id).disabled=value;
+ }
+ function edit(r){
+  editSession++;busy(false);
+  editing=r;images=reviewImages(store.get(),r);form.reset();setupSelection(r);
+  $('rpTitle').value=r?.question||'';$('rpNote').value=r?.answer==='📷'?'':r?.answer||'';
+  $('rpEditHeading').textContent=r?'Konuyu düzenle':'Konu ekle';
+  $('rpImgStatus').textContent='';refreshPhotos();
+  editor.showModal();editor.scrollTop=0;
+ }
+ editor.onclose=()=>{
+  if(editor.open)return;
+  editSession++;images=[];editing=null;refreshPhotos();busy(false);
+ };
  async function fileChanged(e){
-  const file=e.target.files[0];if(!file)return;
-  loading=true;$('rpSave').disabled=true;
-  try{image=await prepareKnowledgeImage(file);$('rpImgStatus').textContent='Fotoğraf eklendi';}
-  catch{$('rpImgStatus').textContent='Fotoğraf açılamadı. JPG, PNG veya WebP seç.';}
-  finally{loading=false;$('rpSave').disabled=false;}
+  const files=Array.from(e.target.files);
+  e.target.value='';
+  if(!files.length||loading)return;
+  const token=editSession,status=$('rpImgStatus');
+  let added=0,failed=0,limit=false;
+  busy(true);
+  try{
+   for(const file of files){
+    status.textContent='Hazırlanıyor · '+(added+failed+1)+' / '+files.length;
+    let image;
+    try{image=await prepareKnowledgeImage(file);}
+    catch{failed++;}
+    if(token!==editSession||!editor.open)return;
+    if(!image)continue;
+    if(images.reduce((n,src)=>n+src.length,image.length)>ProcatsKnowledgeCore.maxBytes){
+     limit=true;break;
+    }
+    images.push(image);added++;
+   }
+   refreshPhotos();
+   status.textContent=[
+    added===1?'Fotoğraf eklendi':added?added+' fotoğraf eklendi.':'',
+    failed?failed+' fotoğraf açılamadı. JPG, PNG veya WebP seç.':'',
+    limit?'Arşiv sınırına ulaşıldı. Kalan fotoğraflar eklenmedi.':''
+   ].filter(Boolean).join(' ');
+  }finally{if(token===editSession)busy(false);}
  }
  $('rpFile').onchange=fileChanged;$('rpCamera').onchange=fileChanged;
- $('rpRemoveImg').onclick=()=>{image='';$('rpImgStatus').textContent='';$('rpFile').value='';$('rpCamera').value='';};
  $('rpAdd').onclick=()=>edit(null);
  $('rpCancel').onclick=()=>editor.close();
  form.onsubmit=e=>{e.preventDefault();if(loading)return;
   const note=$('rpNote').value.trim(),title=$('rpTitle').value.trim();
-  if(!title||(!note&&!image)){ $('rpImgStatus').textContent='Başlık ve bir not veya fotoğraf ekle.';return;}
+  if(!title||(!note&&!images.length)){ $('rpImgStatus').textContent='Başlık ve bir not veya fotoğraf ekle.';return;}
   try{
    const all=store.get(),prior=editing&&all.find(r=>r.id===editing.id);
    if(editing&&(!prior||prior.updatedAt!==editing.updatedAt))throw Error('changed');
@@ -257,15 +375,16 @@ const categorySource = 'procats:study-category:v1';
     }
     tags.push(categorySelect.value);
    }
-   const card=ProcatsKnowledgeCore.make({...prior,id:prior?.id??(Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000),source,kind:'fact',question:title,answer:note||'📷',image,category:[subjectsInput.value],tags,origin:prior?.origin||'0',example:prior?.example||''},Date.now(),prior);
+   const card=ProcatsKnowledgeCore.make({...prior,id:prior?.id??(Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000),source,kind:'fact',question:title,answer:note||'📷',image:images[0]||'',category:[subjectsInput.value],tags,origin:prior?.origin||'0',example:prior?.example||''},Date.now(),prior);
    if(!prior&&all.some(r=>r.id===card.id))throw Error('changed');
-   commit(prior?all.map(r=>r.id===card.id?card:r):[card,...all]);editor.close();say('Konu kaydedildi.');render();
-  }catch{$('rpImgStatus').textContent='Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
+   commit(withReviewImages(all,card,images));editor.close();say('Konu kaydedildi.');render();
+  }catch(error){$('rpImgStatus').textContent=error.message==='knowledge-limit'?'Arşiv dolu. Fotoğraf sayısını azaltıp yeniden dene.':'Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
  };
  function open(r){
   $('rpProgress').textContent = session.length > 1 ? (session.indexOf(r.id)+1) + ' / ' + session.length : '';
   current=r;$('rpReadingTitle').textContent=r.question;$('rpMeta').textContent=r.category[0]+' · '+label(r);
-  $('rpText').textContent=r.answer==='📷'?'':r.answer;const img=$('rpPicture');img.hidden=!r.image;if(r.image)img.src=r.image;else img.removeAttribute('src');
+  $('rpText').textContent=r.answer==='📷'?'':r.answer;
+  gallery($('rpPhotos'),reviewImages(store.get(),r));
   $('rpDone').disabled=due(r)>Date.now();$('rpDone').textContent=$('rpDone').disabled?'Sonraki tekrar · '+new Date(due(r)).toLocaleDateString('tr-TR'):'Tekrar ettim';
   if(!reader.open){reader.classList.remove('focused');reader.showModal();$('rpScroll').scrollTop=0;}
  }
@@ -273,7 +392,7 @@ const categorySource = 'procats:study-category:v1';
  $('rpClose').onclick=()=>reader.close();$('rpExpand').onclick=()=>reader.classList.toggle('focused');
  $('rpEdit').onclick=()=>{reader.close();edit(current);};
  $('rpDelete').onclick=()=>{if(!confirm('Bu konuyu tekrar planından silmek istiyor musun?'))return;
-  try{commit(store.get().filter(r=>r.id!==current.id));reader.close();render();}catch{say('Konu silinemedi.');}};
+  try{commit(store.get().filter(r=>r.id!==current.id&&!attachedTo(r,current.id)));reader.close();render();}catch{say('Konu silinemedi.');}};
  $('rpDone').onclick=()=>{const all=store.get(),prior=all.find(r=>r.id===current.id);
   if(!prior||stage(prior)!==stage(current)||due(prior)>Date.now())return;
   const now=Date.now(),next={...prior,origin:String(stage(prior)+1),example:String(day(now)),updatedAt:Math.max(now,prior.updatedAt+1)};
@@ -299,7 +418,7 @@ const categorySource = 'procats:study-category:v1';
   if(pendingOpen){const r=all.find(r=>r.id===pendingOpen);if(r){pendingOpen=null;window.switchView('review');begin([r]);}}
  }
  if(native)LocalNotifications.addListener('localNotificationActionPerformed',({notification})=>{if(notification.extra?.reviewId){pendingOpen=notification.extra.reviewId;render();}});
- let lastRows='';window.addEventListener('procats-collection-change',()=>{const fingerprint=store.get().filter(r=>r.source===source||r.source===categorySource).map(r=>[r.id,r.updatedAt,r.origin,...r.tags].join('-')).join(',');if(fingerprint!==lastRows){lastRows=fingerprint;render();}});window.addEventListener('focus',render);
+ let lastRows='';window.addEventListener('procats-collection-change',()=>{const fingerprint=store.get().filter(r=>r.source===source||r.source===categorySource||r.source===photoSource).map(r=>[r.id,r.updatedAt,r.origin,...r.tags].join('-')).join(',');if(fingerprint!==lastRows){lastRows=fingerprint;render();}});window.addEventListener('focus',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
  let lastDay=day(Date.now());setInterval(()=>{const next=day(Date.now());if(next!==lastDay){lastDay=next;render();}},30000);
  render();

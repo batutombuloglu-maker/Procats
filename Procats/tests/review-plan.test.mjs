@@ -18,3 +18,27 @@ test('only due topics get two stable daily slots within 07:00 and 21:00',()=>{
  assert.deepEqual(reminders([],'demo',now),[]);
  assert.ok(reminders([{...topic,createdAt:stamp(3,25)}],'demo',now).every(n=>+n.schedule.at>=stamp(3,28)));
 });
+
+import '../public/knowledge-core.js';
+import {reviewImages,withReviewImages} from '../public/review-plan.js';
+
+test('a legacy cover, added photos and other topics survive the archive round trip',()=>{
+ const images=['A','B','C'].map(ch=>'data:image/jpeg;base64,/9j/'+ch+'AAA');
+ const row=ProcatsKnowledgeCore.make({...topic,source:'procats:study-review:v1',answer:'Note',image:images[0]});
+ const other={...row,id:2};
+ assert.deepEqual(reviewImages([row],row),[images[0]]);
+ const all=withReviewImages([row,other],row,images);
+ ProcatsKnowledgeCore.pack(all);
+ const saved=JSON.parse(JSON.stringify(all)).reverse();
+ assert.deepEqual(reviewImages(saved,row),images);
+ assert.deepEqual(reviewImages(saved,other),[images[0]]);
+ const changed=withReviewImages(saved,row,images.slice(1));
+ ProcatsKnowledgeCore.pack(changed);
+ assert.deepEqual(reviewImages(changed,changed.find(r=>r.id===1)),images.slice(1));
+ assert.equal(changed.length,3);
+ const cleared=withReviewImages(changed,row,[]);
+ assert.deepEqual(cleared.find(r=>r.id===2),other);
+ assert.equal(cleared.length,2);
+ assert.deepEqual(reviewImages(cleared,cleared.find(r=>r.id===1)),[]);
+});
+

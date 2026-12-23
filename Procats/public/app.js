@@ -34,6 +34,10 @@
         function validData(key, value) {
             if (key === 'procats-home-widgets-v1') return isRecord(value) && typeof value.countdown==='boolean' && typeof value.stopwatch==='boolean' && typeof value.name==='string' && value.name.length<=100 && Number.isSafeInteger(value.target) && Math.abs(value.target)<8640000000000000;
             if (key === 'procats_daily_quote_collection_202612') {
+                if (isRecord(value) && value.version === 3) {
+                    return Array.isArray(value.seen) && value.seen.length <= 10000 &&
+                        value.seen.every(key => typeof key === 'string') && new Set(value.seen).size === value.seen.length;
+                }
                 if (!isRecord(value) || value.version!==2 || !isDateKey(value.day) || !Number.isSafeInteger(value.cycle)) return false;
                 const count=value.count;
                 return Number.isInteger(count) && count>0 && count<=10000 && Number.isInteger(value.index) && value.index>=-1 && value.index<count &&
@@ -315,31 +319,27 @@
             loadRandomQuote(); renderApp(); renderObsidian(); renderHeatmap();  renderExams();
             document.getElementById('themeMenu').style.display = 'none';
         }
-                // --- STOIC & PHILOSOPHICAL QUOTES
-        let dailyQuoteTimer;
+        // Language changes redraw the home screen without advancing the round.
+        let launchQuote;
         function loadRandomQuote() {
-            const quotes = window.ProcatsQuotes;
-            const key = 'procats_daily_quote_collection_202612';
-            let previous;
-            try { previous = JSON.parse(appStorage.getItem(key)); } catch {}
-            const today = ProcatsDailyQuote.next(previous, quotes.length, new Date(), quotes.map(q => q.text));
-            if (today !== previous) appStorage.setItem(key, JSON.stringify(today));
-            const {text, author} = quotes[today.index] || quotes[0];
-            clearTimeout(dailyQuoteTimer);
-            const midnight = new Date();
-            midnight.setHours(24, 0, 0, 30);
-            dailyQuoteTimer = setTimeout(loadRandomQuote, midnight.getTime() - Date.now());
             const container = document.getElementById('homeQuoteContainer');
             if (!container) return;
+            if (!launchQuote) {
+                const quotes = window.ProcatsQuotes;
+                const key = 'procats_daily_quote_collection_202612';
+                let previous;
+                try { previous = JSON.parse(appStorage.getItem(key)); } catch {}
+                const round = ProcatsDailyQuote.next(previous, quotes.map(q => q.text));
+                launchQuote = quotes.find(q => q.text === round.seen.at(-1));
+                appStorage.setItem(key, JSON.stringify(round));
+            }
+            const {text, author} = launchQuote;
             container.replaceChildren();
             for (const [className, value] of [['quote-icon','🏛️'],['quote-text','“'+text+'”'],['quote-author','— '+author]]) {
                 const element = document.createElement('div'); element.className = className; element.textContent = value; container.append(element);
             }
         }
 
-        
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) loadRandomQuote(); });
-        window.addEventListener('focus', loadRandomQuote);
         let customConfirmCallback = null; let customAlertCallback = null;
         const promptQueue = [];
         function displayPrompt(message, callback, confirmation) {

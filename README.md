@@ -6,12 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.1.9
+## What's new in 2.2.0
 
-Start with the topics due today, even when your library spans multiple subjects.
+Keep several pages of handwritten work together under one topic.
 
-- Group topics into custom categories and review a single subject or the whole daily queue.
-- The OLED timer moves gently around the center and keeps the display awake on supported devices while the countdown is visible and running.
+- Attach multiple photos and open a larger preview without leaving the review.
+- The home screen draws from 97 reflections, including 47 new entries. Each launch shows an unseen one until the set is exhausted.
+- Switching languages or returning to the same window keeps the current reflection.
 
 ## A study day in Procats
 
