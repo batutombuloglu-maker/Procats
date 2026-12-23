@@ -1,5 +1,16 @@
 # Procats release history
 
+## [2.2.9](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.9) · Custom sidebar and flexible reviews
+
+Choose what stays in your desktop sidebar and plan an extra review without changing your study schedule.
+
+- Open **Settings → Workspace** to hide or restore shortcuts. Settings stays accessible even when all optional icons are hidden.
+- The standard Review Plan now uses days **1, 3, 7, 14 and 30**, followed by 30-day intervals. Existing progress is preserved.
+- Choose **Review tomorrow** for an extra session. If a regular review is already due tomorrow, the topic appears once.
+- Restart one topic after confirming. Its first review is due tomorrow. Notes, photos and other topics stay intact. The mistake journal keeps its own schedule.
+
+[Compare with 2.2.8](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.8...v2.2.9)
+
 ## [2.2.8](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.8) · High-resolution review photos
 
 Review Plan now accepts large study sheets up to 64 megapixels.

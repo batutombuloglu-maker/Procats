@@ -70,3 +70,19 @@
  #appSettings .home-date-fields{display:grid;grid-template-columns:minmax(0,1fr)}
  #appSettings .home-date-fields[hidden]{display:none}
 }
+
+.obsidian-nav .nav-item[hidden]{display:none!important}
+#appSettings .sidebar-choices .settings-toggle{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+#appSettings .sidebar-choices .settings-toggle span{flex:1;min-width:0;overflow-wrap:anywhere}
+#appSettings .sidebar-choices svg{width:19px;height:19px;flex:none;fill:currentColor;color:var(--text-secondary)}
+#appSettings .sidebar-choices label:has(:checked) svg{color:var(--accent-color)}
+#appSettings .sidebar-choices label:has(input:not(:checked)) span{color:var(--text-secondary)}
+#appSettings .sidebar-choices label:has(input:checked) span{color:var(--text-main)}
+
+#appSettings .sidebar-choices .settings-toggle{padding:10px 0;box-sizing:border-box}
+#appSettings .sidebar-choices input{appearance:none;width:38px;height:22px;margin:0;padding:3px;box-sizing:border-box;border:0;border-radius:16px;background:color-mix(in srgb,var(--text-main) 26%,var(--bg-card));cursor:pointer}
+#appSettings .sidebar-choices input::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}
+#appSettings .sidebar-choices input:checked{background:var(--accent-color)}
+#appSettings .sidebar-choices input:checked::before{margin-inline-start:auto}
+#appSettings .sidebar-choices input:focus-visible{outline:2px solid var(--text-main);outline-offset:3px}
+@media(forced-colors:active){#appSettings .sidebar-choices input{appearance:auto}#appSettings .sidebar-choices input::before{display:none}}

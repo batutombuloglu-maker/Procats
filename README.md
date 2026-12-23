@@ -6,12 +6,14 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.8
+## What's new in 2.2.9
 
-Review Plan now accepts large study sheets up to 64 megapixels.
+Choose what stays in your desktop sidebar and plan an extra review without changing your study schedule.
 
-- A 4800 × 9660 PNG that previously triggered a format error can now be saved and reopened at full resolution.
-- The per-file limit stays at 15 MiB. Separate messages explain file size, resolution and image decoding problems.
+- Open **Settings → Workspace** to hide or restore shortcuts. Settings stays accessible even when all optional icons are hidden.
+- The standard Review Plan now uses days **1, 3, 7, 14 and 30**, followed by 30-day intervals. Existing progress is preserved.
+- Choose **Review tomorrow** for an extra session. If a regular review is already due tomorrow, the topic appears once.
+- Restart one topic after confirming. Its first review is due tomorrow. Notes, photos and other topics stay intact. The mistake journal keeps its own schedule.
 
 ## A study day in Procats
 

@@ -36,16 +36,65 @@ export function withReviewImages(all,topic,images){
  next.splice(Math.max(0,index),index<0?0:1,{...topic,image:images[0]||''},...records);
  return next;
 }
-const milestones=[3,7,14,30];
+const milestones=[1,3,7,14,30];
 import {subjects,grades,intervals,scoreReview,dateKey} from './study/core.js';
 const day=(timestamp,plus=0)=>{const d=new Date(timestamp);d.setHours(0,0,0,0);d.setDate(d.getDate()+plus);return +d;};
-const stage=r=>Math.max(0,Number(r.origin)||0);
-const label=r=>isMistake(r)?mistakeLabel(r):r.review?.dueAt?'Tekrar':milestones[Math.min(3,stage(r))]+'. gün';
+
+// Only study topics use this reserved string field. Keep the strict archive
+// schema, photo identifiers and original creation time intact across resets.
+function plan(r){
+ const saved=/^rp2:(\d{1,15}):(\d{1,15})$/.exec(r.meaning||'');
+ const index=Math.max(0,Number(r.origin)||0);
+ if(saved)return {step:index,start:Number(saved[1]),extra:Number(saved[2])};
+ // v1 started at day 3. Preserve the next milestone of completed cards.
+ return {step:index?index+1:0,start:r.createdAt,extra:0};
+}
+function scheduled(r,p){
+ if(r.review?.dueAt)return r.review.dueAt;
+ const last=Number(r.example)||p.start;
+ if(p.step>=milestones.length)return day(last,30);
+ return Math.max(day(p.start,milestones[p.step]),p.step?day(last,1):0);
+}
 export function due(r){
  if(isMistake(r))return mistakeDue(r);
- if(r.review?.dueAt)return r.review.dueAt;
- const step=stage(r),last=Number(r.example)||r.createdAt;
- return step<4?Math.max(day(r.createdAt,milestones[step]),step?day(last,1):0):day(last,30);
+ const p=plan(r);
+ return Math.min(scheduled(r,p),p.extra||Infinity);
+}
+function label(r,now=Date.now()){
+ if(isMistake(r))return mistakeLabel(r);
+ const p=plan(r),regular=scheduled(r,p);
+ if(p.extra&&p.extra<regular&&regular>now)return 'Ek tekrar';
+ return r.review?.dueAt?'Tekrar':p.step>=milestones.length?'Aylık tekrar':milestones[p.step]+'. gün';
+}
+function rescheduled(r,p,now){
+ return {...r,origin:String(p.step),meaning:'rp2:'+p.start+':'+p.extra,updatedAt:Math.max(now,r.updatedAt+1)};
+}
+export function resetTopic(r,now=Date.now()){
+ if(isMistake(r))throw Error('separate-queue');
+ const next=rescheduled(r,{start:now,step:0,extra:0},now);
+ next.example='';
+ next.review={dueAt:0,interval:0,count:0,lapses:0,at:0,grade:''};
+ return next;
+}
+export function toggleTomorrow(r,now=Date.now()){
+ if(isMistake(r))throw Error('separate-queue');
+ const p=plan(r),tomorrow=day(now,1);
+ if(scheduled(r,p)===tomorrow||p.extra&&p.extra<=now)return r;
+ return rescheduled(r,{...p,extra:p.extra===tomorrow?0:tomorrow},now);
+}
+export function completeTopic(r,grade=null,now=Date.now()){
+ if(isMistake(r)||due(r)>now)throw Error('not-due');
+ const p=plan(r),regular=scheduled(r,p)<=now;
+ // One completion covers both if they coincide. An early extra review
+ // never shifts the next date or changes the smart review score.
+ const next=rescheduled(r,{...p,step:p.step+Number(regular),extra:p.extra>now?p.extra:0},now);
+ if(regular){
+  next.example=String(day(now));
+  next.review=grade===null?{...r.review,at:now,count:r.review.count+1,dueAt:0}:scoreReview(r.review,grade,now);
+  const following=plan(next);
+  if(following.extra&&following.extra===scheduled(next,following))next.meaning='rp2:'+p.start+':0';
+ }
+ return next;
 }
 const notificationBase=218000000;
 function hash(value){let result=2166136261;for(const c of value)result=Math.imul(result^c.charCodeAt(0),16777619);return result>>>0;}
@@ -59,7 +108,7 @@ export function reminders(rows,uid,now=Date.now()){
    const seed=hash(uid+key+j),at=new Date(date);at.setHours(7+7*j,seed%420,0,0);
    if(+at<=now)continue;
    const r=available[(hash(key)+j)%available.length];
-   list.push({id:notificationBase+i*2+j,title:r.category[0]+' · '+label(r),body:r.question+' konusunu tekrar etme zamanı.',schedule:{at},extra:{reviewId:r.id}});
+   list.push({id:notificationBase+i*2+j,title:r.category[0]+' · '+label(r,date),body:r.question+' konusunu tekrar etme zamanı.',schedule:{at},extra:{reviewId:r.id}});
   }
  }
  return list;
@@ -350,7 +399,7 @@ const categorySource = 'procats:study-category:v1';
  }
  const adaptive=$('sxAdaptive');
  adaptive.checked=window.procatsStorage.getItem('study_smart')==='1';
- const explain=()=>$('sxExplain').textContent=adaptive.checked?'Hatırlama düzeyine göre yeni tarihi sen seç.':'3, 7, 14 ve 30. günlerde, ardından her 30 günde bir.';
+ const explain=()=>$('sxExplain').textContent=adaptive.checked?'Hatırlama düzeyine göre yeni tarihi sen seç.':'1, 3, 7, 14 ve 30. günlerde, ardından her 30 günde bir.';
  explain();adaptive.onchange=()=>{window.procatsStorage.setItem('study_smart',adaptive.checked?'1':'0');explain()};
  function edit(r,wrong=false){
   wrongMode=r?isMistake(r):wrong;
@@ -450,7 +499,17 @@ const categorySource = 'procats:study-category:v1';
   $('sxAnswer').hidden=!r.explanation;$('sxAnswer').open=false;$('sxAnswer').querySelector('p').textContent=r.explanation;
   if(isMistake(r))$('rpMeta').textContent+=' · '+new Date(due(r)).toLocaleDateString('tr-TR');
   window.ProcatsStudyMath?.($('rpText'));
-  const smart=!isMistake(r)&&adaptive.checked&&due(r)<=Date.now();
+  const topic=!isMistake(r),now=Date.now();
+  $('rpActions').hidden=!topic;
+  if(topic){
+   const p=plan(r),tomorrow=day(now,1),regular=scheduled(r,p);
+   const button=$('rpTomorrow'),marked=p.extra===tomorrow;
+   button.disabled=regular===tomorrow||!!(p.extra&&p.extra<=now);
+   button.textContent=regular===tomorrow?'Yarın zaten planlı':marked?'✓ Yarın · İptal et':button.disabled?'Ek tekrar bekliyor':'Yarın tekrar et';
+   button.setAttribute('aria-pressed',String(marked));
+   $('rpScheduleHint').textContent=p.extra?'Normal tekrar · '+new Date(regular).toLocaleDateString('tr-TR'):'';
+  }
+  const smart=topic&&adaptive.checked&&scheduled(r,plan(r))<=now;
   $('sxGrades').replaceChildren();$('sxGrades').hidden=!smart;$('rpDone').hidden=smart;
   if(smart)intervals(r.review).forEach((days,i)=>{const b=button(grades[i]+' · '+days+' gün',()=>complete(i));b.className='sx-btn';$('sxGrades').append(b)});
   $('rpDone').disabled=due(r)>Date.now();$('rpDone').textContent=$('rpDone').disabled?'Sonraki tekrar · '+new Date(due(r)).toLocaleDateString('tr-TR'):'Tekrar ettim';
@@ -461,13 +520,32 @@ const categorySource = 'procats:study-category:v1';
  $('rpEdit').onclick=()=>{reader.close();edit(current);};
  $('rpDelete').onclick=()=>{if(!confirm(isMistake(current)?'Bu soru yanlış defterinden silinsin mi?':'Bu konuyu tekrar planından silmek istiyor musun?'))return;
   try{const all=store.get(),next=all.filter(r=>r.id!==current.id&&!attachedTo(r,current.id));commit(next);if(window.PROCATS_DEMO)void media.removeUnused(all,next).catch(()=>{});reader.close();render();}catch{say('Konu silinemedi.');}};
+ function updatePlan(change){
+  const all=store.get(),prior=all.find(r=>r.id===current.id);
+  if(!prior||prior.updatedAt!==current.updatedAt||isMistake(prior)){render();return;}
+  try{
+   const next=change(prior);
+   if(next===prior)return;
+   commit(all.map(row=>row.id===next.id?next:row));
+   render();
+   if(change===resetTopic)$('rpScheduleHint').textContent='Seri sıfırlandı. İlk tekrar yarın.';
+  }catch{$('rpScheduleHint').textContent='Plan kaydedilemedi. Eşitlemeyi kontrol et.';}
+ }
+ $('rpTomorrow').onclick=()=>updatePlan(toggleTomorrow);
+ $('rpReset').onclick=()=>{
+  if(confirm('Bu konunun tekrar serisi sıfırlansın mı? İlk tekrar yarın olacak. Notlar ve fotoğraflar korunacak.'))updatePlan(resetTopic);
+ };
  $('rpDone').onclick=()=>complete(null);
  function complete(grade){const all=store.get(),prior=all.find(r=>r.id===current.id);
-  if(!prior||prior.updatedAt!==current.updatedAt||stage(prior)!==stage(current)||due(prior)>Date.now())return;
-  const now=Date.now(),next={...prior,origin:String(stage(prior)+1),example:String(day(now)),updatedAt:Math.max(now,prior.updatedAt+1)};
+  if(!prior||prior.updatedAt!==current.updatedAt||due(prior)>Date.now())return;
+  const now=Date.now();
   try {
-   next.review=grade===null?{...prior.review,at:now,count:prior.review.count+1,dueAt:0}:scoreReview(prior.review,grade,now);
-   if(isMistake(prior))next.review.dueAt=mistakeDue(next);
+   let next;
+   if(isMistake(prior)){
+    next={...prior,origin:String((Number(prior.origin)||0)+1),example:String(day(now)),updatedAt:Math.max(now,prior.updatedAt+1),
+     review:{...prior.review,at:now,count:prior.review.count+1,dueAt:0}};
+    next.review.dueAt=mistakeDue(next);
+   }else next=completeTopic(prior,grade,now);
    commit(all.map(row => row.id === prior.id ? next : row));
    window.ProcatsLogReview?.(next,now);
    reader.close();

@@ -3,3 +3,13 @@ test('unknown preferences use active safe defaults',()=>{assert.deepEqual(normal
 test('hiding exams preserves workspace records',()=>{const data=new Map([['procats_exam_records','[{"net":82}]']]),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};write({examsVisible:false,timerMode:'silent'},storage);assert.equal(data.get('procats_exam_records'),'[{"net":82}]');assert.deepEqual(read(storage),{examsVisible:false,timerMode:'silent',wakeScreen:false});data.set(KEY,'broken');assert.equal(read(storage).examsVisible,true);});
 test('retired feature settings do not remove retained data',()=>{const data=new Map([['yks_v5_notes','old home note'],['procats_knowledge_v1','legacy cards']]),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};write({activityView:'steps',homeNoteVisible:false,knowledgeVisible:false,examsVisible:false,timerMode:'vibrate',wakeScreen:true},storage);assert.deepEqual(read(storage),{examsVisible:false,timerMode:'vibrate',wakeScreen:true});assert.equal(data.get('yks_v5_notes'),'old home note');assert.equal(data.get('procats_knowledge_v1'),'legacy cards');});
 test('exam visibility remains independent of active destinations',()=>{const prefs=normalize({examsVisible:false});assert.equal(sectionVisible('exams',prefs),false);assert.equal(sectionVisible('tasks',prefs),true);assert.equal(sectionVisible('exams',normalize()),true);});
+
+test('desktop shortcut preferences persist and can never hide Settings',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+ write({sidebarHidden:['tasks','tasks','settings','language','more','unknown','vault']},storage);
+ assert.deepEqual(read(storage).sidebarHidden,['tasks','vault','language']);
+ write({timerMode:'silent'},storage);
+ assert.deepEqual(read(storage).sidebarHidden,['tasks','vault','language']);
+ write({sidebarHidden:[]},storage);assert.equal(read(storage).sidebarHidden,undefined);
+ assert.equal(read(storage).timerMode,'silent');
+});
