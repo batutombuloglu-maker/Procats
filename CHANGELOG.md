@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.4](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.4) · Study Hub and linked notes
+
+Bring notes, practice questions and study history together in one workspace.
+
+- Open Study Hub for topic outlines, a mistake journal, formulas, exam comparisons and weekly CSV reports.
+- Link notes with double brackets, follow backlinks and preview equations. Search across the workspace with Ctrl+K.
+- Annotate or mask parts of a review photo while keeping the original. Optional adaptive reviews let you rate recall.
+
+[Compare with 2.2.3](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.3...v2.2.4)
+
 ## [2.2.3](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.3) · Analog exam clock for OLED displays
 
 Exam OLED keeps the familiar analog dial on a black background.

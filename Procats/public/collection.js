@@ -259,6 +259,7 @@
     (grid.querySelector('[data-card-id="' + CSS.escape(String(id)) + '"] ' + selector) || search).focus(options);
   }
 
+  window.ProcatsOpenCard=id=>{const card=cards.find(c=>c.id===id);if(card){selected='all';showCard(card,false)}};
   function showCard(card, reviewing) {
     const primary = mainCategory(card);
     const category = (selected !== 'all' && categoryFor(selected)) || primary;

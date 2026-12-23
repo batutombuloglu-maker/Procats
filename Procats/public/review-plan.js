@@ -35,11 +35,12 @@ export function withReviewImages(all,topic,images){
  return next;
 }
 const milestones=[3,7,14,30];
-const subjects=['TYT Matematik','TYT Fizik','TYT Kimya','TYT Biyoloji','TYT Türkçe','TYT Sosyal Bilimler','AYT Matematik','AYT Fizik','AYT Kimya','AYT Biyoloji','AYT Edebiyat','AYT Sosyal Bilimler','Diğer'];
+import {subjects,reasons,grades,intervals,scoreReview,dateKey} from './study/core.js';
 const day=(timestamp,plus=0)=>{const d=new Date(timestamp);d.setHours(0,0,0,0);d.setDate(d.getDate()+plus);return +d;};
 const stage=r=>Math.max(0,Number(r.origin)||0);
-const label=r=>milestones[Math.min(3,stage(r))]+'. gün';
+const label=r=>r.review?.dueAt?'Tekrar':milestones[Math.min(3,stage(r))]+'. gün';
 export function due(r){
+ if(r.review?.dueAt)return r.review.dueAt;
  const step=stage(r),last=Number(r.example)||r.createdAt;
  return step<4?Math.max(day(r.createdAt,milestones[step]),step?day(last,1):0):day(last,30);
 }
@@ -247,7 +248,7 @@ const categorySource = 'procats:study-category:v1';
    const tag = document.createElement('small');
    const title = document.createElement('strong');
    const date = document.createElement('span');
-   tag.textContent = subjectOf(row);
+   tag.textContent = subjectOf(row)+(row.work?' · '+row.work:'');
    title.textContent = row.question;
    const time = due(row);
    date.textContent = label(row) + ' · ' + (time <= Date.now() ? 'Tekrar zamanı' : new Date(time).toLocaleDateString('tr-TR'));
@@ -338,9 +339,17 @@ const categorySource = 'procats:study-category:v1';
   loading=value;
   for(const id of ['rpSave','rpFile','rpCamera'])$(id).disabled=value;
  }
+ const reason=$('sxReason'),date=$('sxDate'),adaptive=$('sxAdaptive');
+ reasons.forEach(v=>reason.add(new Option(v,v)));
+ reason.onchange=()=>{$('sxSolutionBox').hidden=$('sxDateBox').hidden=!reason.value;if(reason.value&&!date.value)date.value=dateKey(day(Date.now(),1))};
+ adaptive.checked=window.procatsStorage.getItem('study_smart')==='1';
+ const explain=()=>$('sxExplain').textContent=adaptive.checked?'Hatırlama düzeyine göre yeni tarihi sen seç.':'3, 7, 14 ve 30. günlerde, ardından her 30 günde bir.';
+ explain();adaptive.onchange=()=>{window.procatsStorage.setItem('study_smart',adaptive.checked?'1':'0');explain()};
  function edit(r){
   editSession++;drafts.clear();busy(false);
   editing=r;images=reviewImages(store.get(),r);form.reset();setupSelection(r);
+  reason.value=r?.work||'';$('sxSolution').value=r?.explanation||'';
+  date.value=r?.work?dateKey(due(r)):'';reason.onchange();
   $('rpTitle').value=r?.question||'';$('rpNote').value=r?.answer==='📷'?'':r?.answer||'';
   $('rpEditHeading').textContent=r?'Konuyu düzenle':'Konu ekle';
   $('rpImgStatus').textContent='';refreshPhotos();
@@ -403,6 +412,9 @@ const categorySource = 'procats:study-category:v1';
     tags.push(categorySelect.value);
    }
    const card=ProcatsKnowledgeCore.make({...prior,id:prior?.id??(Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000),source,kind:'fact',question:title,answer:note||'📷',image:images[0]||'',category:[subjectsInput.value],tags,origin:prior?.origin||'0',example:prior?.example||''},Date.now(),prior);
+   card.work=reason.value;card.explanation=reason.value?$('sxSolution').value.trim():'';
+   if(prior)card.review={...prior.review};
+   if(reason.value&&date.value){const target=+new Date(date.value+'T00:00:00');if(!Number.isFinite(target)||target<=0){$('rpImgStatus').textContent='Tarihi kontrol et.';return}card.review.dueAt=target;}
    if(!prior&&all.some(r=>r.id===card.id))throw Error('changed');
    const next=withReviewImages(all,card,images);commit(next);
    if(window.PROCATS_DEMO)void media.removeUnused(all,next).catch(()=>{});
@@ -415,6 +427,12 @@ const categorySource = 'procats:study-category:v1';
   current=r;$('rpReadingTitle').textContent=r.question;$('rpMeta').textContent=r.category[0]+' · '+label(r);
   $('rpText').textContent=r.answer==='📷'?'':r.answer;
   gallery($('rpPhotos'),reviewImages(store.get(),r));
+  $('sxAnswer').hidden=!r.explanation;$('sxAnswer').open=false;$('sxAnswer').querySelector('p').textContent=r.explanation;
+  if(r.work)$('rpMeta').textContent+=' · '+r.work;
+  window.ProcatsStudyMath?.($('rpText'));
+  const smart=adaptive.checked&&due(r)<=Date.now();
+  $('sxGrades').replaceChildren();$('sxGrades').hidden=!smart;$('rpDone').hidden=smart;
+  if(smart)intervals(r.review).forEach((days,i)=>{const b=button(grades[i]+' · '+days+' gün',()=>complete(i));b.className='sx-btn';$('sxGrades').append(b)});
   $('rpDone').disabled=due(r)>Date.now();$('rpDone').textContent=$('rpDone').disabled?'Sonraki tekrar · '+new Date(due(r)).toLocaleDateString('tr-TR'):'Tekrar ettim';
   if(!reader.open){reader.classList.remove('focused');reader.showModal();$('rpScroll').scrollTop=0;}
  }
@@ -423,11 +441,14 @@ const categorySource = 'procats:study-category:v1';
  $('rpEdit').onclick=()=>{reader.close();edit(current);};
  $('rpDelete').onclick=()=>{if(!confirm('Bu konuyu tekrar planından silmek istiyor musun?'))return;
   try{const all=store.get(),next=all.filter(r=>r.id!==current.id&&!attachedTo(r,current.id));commit(next);if(window.PROCATS_DEMO)void media.removeUnused(all,next).catch(()=>{});reader.close();render();}catch{say('Konu silinemedi.');}};
- $('rpDone').onclick=()=>{const all=store.get(),prior=all.find(r=>r.id===current.id);
-  if(!prior||stage(prior)!==stage(current)||due(prior)>Date.now())return;
+ $('rpDone').onclick=()=>complete(null);
+ function complete(grade){const all=store.get(),prior=all.find(r=>r.id===current.id);
+  if(!prior||prior.updatedAt!==current.updatedAt||stage(prior)!==stage(current)||due(prior)>Date.now())return;
   const now=Date.now(),next={...prior,origin:String(stage(prior)+1),example:String(day(now)),updatedAt:Math.max(now,prior.updatedAt+1)};
   try {
+   next.review=grade===null?{...prior.review,at:now,count:prior.review.count+1,dueAt:0}:scoreReview(prior.review,grade,now);
    commit(all.map(row => row.id === prior.id ? next : row));
+   window.ProcatsLogReview?.(next,now);
    reader.close();
    say('Sonraki tekrar · ' + new Date(due(next)).toLocaleDateString('tr-TR'));
    render();
@@ -451,5 +472,11 @@ const categorySource = 'procats:study-category:v1';
  let lastRows='';window.addEventListener('procats-collection-change',()=>{const fingerprint=store.get().filter(r=>r.source===source||r.source===categorySource||r.source===photoSource).map(r=>[r.id,r.updatedAt,r.origin,...r.tags].join('-')).join(',');if(fingerprint!==lastRows){lastRows=fingerprint;render();}});window.addEventListener('focus',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
  let lastDay=day(Date.now());setInterval(()=>{const next=day(Date.now());if(next!==lastDay){lastDay=next;render();}},30000);
+ function create(subject,title,note='',wrong=false){
+  if(!document.getElementById('view-review').classList.contains('active'))window.switchView('review');
+  edit(null);subjectsInput.value=subject;$('rpTitle').value=title;$('rpNote').value=note;
+  if(wrong){reason.value=reasons[0];reason.onchange();$('rpEditHeading').textContent='Yanlış ekle'}
+ }
  render();
+ return {rows,due,open(id){window.switchView('review');const r=rows().find(x=>x.id===id);if(r)begin([r])},newMistake:(s,t)=>create(s,t,'',true),newTopic:create,photo:()=>slides[position],full,preview};
 }

@@ -51,6 +51,30 @@ async function loadProcats() {
     if (mainWindow && !mainWindow.isDestroyed()) await mainWindow.loadFile(path.join(__dirname, 'connection.html')).catch(() => {});
   }
 }
+// Only compare numeric releases from our hosting origin. No remote installer or script is executed.
+async function checkRelease(win) {
+ if(!app.isPackaged || process.env.PROCATS_QA_MODE==='1')return;
+ try {
+  const response=await net.fetch(new URL('/publisher.js',APP_URL).href,{
+   bypassCustomProtocolHandlers:true,redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!response.ok)return;
+  const text=await response.text();
+  if(text.length>4096||win.isDestroyed())return;
+  const payload=text.trim().match(/^window\.PROCATS_PUBLISHER=(\{[^\n]*\});$/);
+  if(!payload)return;
+  const version=JSON.parse(payload[1]).version;
+  if(typeof version!=='string'||!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version))return;
+  const local=app.getVersion().split('.').map(Number);
+  const difference=version.split('.').map((v,i)=>Number(v)-local[i]).find(n=>n!==0);
+  if(!(difference>0))return;
+  const marker=path.join(app.getPath('userData'),'last-notified-version.txt');
+  if(fs.existsSync(marker)&&fs.readFileSync(marker,'utf8')===version)return;
+  const result=await dialog.showMessageBox(win,{type:'info',title:'Procats',message:'Procats '+version+' web sürümü hazır.',detail:'Windows güncellemesi için yeni kurulum dosyasını kullanabilirsin.',buttons:['Web sürümünü aç','Kapat'],defaultId:1,cancelId:1});
+  if(result.response===0)await openExternal(APP_URL);
+  fs.writeFileSync(marker,version);
+ } catch { /* Offline launch must remain available. */ }
+}
 function createWindow() {
   const saved = readBounds();
   mainWindow = new BrowserWindow({
@@ -66,6 +90,7 @@ function createWindow() {
     }
   });
   const contents = mainWindow.webContents;
+  contents.once('did-finish-load',()=>{if(mainWindow)void checkRelease(mainWindow)});
   mainWindow.setMenu(null);
   if (saved.maximized) mainWindow.maximize();
   mainWindow.once('ready-to-show', () => mainWindow.show());

@@ -6,12 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.3
+## What's new in 2.2.4
 
-Exam OLED keeps the familiar analog dial on a black background.
+Bring notes, practice questions and study history together in one workspace.
 
-- Controls fade after five seconds. Tap or click to bring them back.
-- The dial dims and slowly changes position and size during a session. Supported devices can keep the screen awake while timing.
+- Open Study Hub for topic outlines, a mistake journal, formulas, exam comparisons and weekly CSV reports.
+- Link notes with double brackets, follow backlinks and preview equations. Search across the workspace with Ctrl+K.
+- Annotate or mask parts of a review photo while keeping the original. Optional adaptive reviews let you rate recall.
 
 ## A study day in Procats
 
@@ -23,6 +24,12 @@ Exam OLED keeps the familiar analog dial on a black background.
 | On the go | Check the next task or today's progress from an Android home screen widget. |
 
 ![A weekly plan in a guest workspace](docs/images/planner.jpg)
+
+## Study tools
+
+- **Study Hub** brings together a mistake journal, session history and weekly reports. Press **Ctrl+K** to search the workspace.
+- **Free Plan** supports links between notes, backlinks and inline math.
+- **Review Plan** keeps original images for zooming and offers optional adaptive scheduling.
 
 ## Build locally
 

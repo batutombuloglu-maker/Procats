@@ -3,6 +3,12 @@ const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'www
 try{await readFile(path.join(out,'firebase-config.js'));}catch(error){if(error.code!=='ENOENT')throw error;await cp(path.join(out,'firebase-config.example.js'),path.join(out,'firebase-config.js'));}
 for(const n of ['firebase-client','delete-page','report-pdf','auth-action'])await build({entryPoints:[path.join(root,`public/${n}.js`)],outfile:path.join(out,`${n}.js`),bundle:true,format:'esm',platform:'browser',target:['chrome120','safari17'],minify:true,legalComments:'linked'});
 await writeFile(path.join(out,'publisher.js'),'window.PROCATS_PUBLISHER='+JSON.stringify(JSON.parse(await readFile(path.join(root,'publisher.json'),'utf8'))).replace(/</g,'\\u003c')+';\n');await rm(path.join(out,'firebase-config.example.js'),{force:true});
+const mathDir=path.join(root,'node_modules/katex');
+await mkdir(path.join(out,'study/fonts'),{recursive:true});
+for(const f of await readdir(path.join(mathDir,'dist/fonts')))if(f.endsWith('.woff2'))await cp(path.join(mathDir,'dist/fonts',f),path.join(out,'study/fonts',f));
+await cp(path.join(mathDir,'LICENSE'),path.join(out,'study/KATEX-LICENSE.txt'));
+const css=await readFile(path.join(mathDir,'dist/katex.min.css'),'utf8');
+await writeFile(path.join(out,'study/katex.min.css'),css.replace(/,url\([^)]*\.(woff|ttf)\) format\([^)]+\)/g,''));
 async function files(dir,prefix=''){const result=[];for(const f of await readdir(dir,{withFileTypes:true}))if(f.isDirectory())result.push(...await files(path.join(dir,f.name),prefix+'/'+f.name));else if(f.name!=='sw.js')result.push(prefix+'/'+f.name);return result;}
 const names=(await files(out)).sort(),hash=createHash('sha256'),assets=[];
 for(const f of names){const bytes=await readFile(path.join(out,f));hash.update(f);hash.update(bytes);assets.push({path:f,hash:createHash('sha256').update(bytes).digest('hex')});}

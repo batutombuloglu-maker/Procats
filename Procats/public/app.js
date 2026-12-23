@@ -512,7 +512,7 @@
         function setTimer(minutes) {
             const seconds = Math.round(Number(minutes) * 60);
             if (!Number.isSafeInteger(seconds) || seconds <= 0 || !isTimestamp(Date.now() + seconds * 1000)) return;
-            window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tTime = seconds; tDuration = seconds;
+            window.ProcatsTrackTimer?.('stop');window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tTime = seconds; tDuration = seconds;
             tUpdateDisplay(); document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
         }
         function setCustomTimer() {
@@ -521,7 +521,7 @@
             setTimer(input.value); input.value = '';
         }
         function finishTimer() {
-            const finishedAt=tEndTime;
+            const finishedAt=tEndTime;window.ProcatsTrackTimer?.('finish');
             clearInterval(tInterval); tInterval=null; tTime=0; tEndTime=0;
             tUpdateDisplay(); document.getElementById('timerDisplay').classList.remove('shake');
             saveTimerState(); if(!window.ProcatsTimerViews?.isOLED())fireParticles(); window.ProcatsTimerAlerts?.finish(finishedAt);
@@ -538,17 +538,17 @@
             tDuration=Math.max(tTime,tDuration);
             if(!isResume){tEndTime=Date.now()+tTime*1000;durationClock()?.forget('timer');durationClock()?.remaining(tEndTime);}
             window.ProcatsTimerAlerts?.schedule(tEndTime,!isResume);
-            tInterval=setInterval(tickTimer,1000);saveTimerState();tickTimer();
+            tInterval=setInterval(tickTimer,1000);saveTimerState();window.ProcatsTrackTimer?.('start');tickTimer();
         }
         function pauseTimer() {
             if (tInterval !== null) {
                 tTime=Math.max(0,Math.ceil(timerRemainingMs()/1000));
                 if (tTime === 0) { finishTimer(); return; }
             }
-            window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tUpdateDisplay();
+            window.ProcatsTrackTimer?.('stop');window.ProcatsTimerAlerts?.cancel();clearInterval(tInterval); tInterval = null; tEndTime = 0; tUpdateDisplay();
             document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
         }
-        function resetTimer() {
+        function resetTimer() { window.ProcatsTrackTimer?.('stop');
             window.ProcatsTimerAlerts?.cancel();
             clearInterval(tInterval); tInterval = null; tTime = 0; tEndTime = 0; tDuration = 0; tUpdateDisplay();
             document.getElementById('timerDisplay').classList.remove('shake'); saveTimerState();
@@ -609,7 +609,7 @@
             else if(action === 'rename') { editingObsId = activeObsFolderId; document.getElementById('mObsFolderTitle').value = obsFolders.find(f=>f.id===activeObsFolderId).name; openModal('obsFolderModal', null, true); }
             else if(action === 'delete') { 
                 showCustomConfirm(t('alert_del_folder'), () => { 
-                    obsNotes = obsNotes.filter(n => n.folderId !== activeObsFolderId); 
+                    window.ProcatsNoteTrash?.(obsNotes.filter(n=>n.folderId===activeObsFolderId));obsNotes = obsNotes.filter(n => n.folderId !== activeObsFolderId); 
                     obsFolders = obsFolders.filter(f => f.id !== activeObsFolderId);
                     saveObsData(); activeObsFolderId = null; renderObsidian(); renderObsEditor(); 
                 }); 
@@ -618,7 +618,7 @@
         function saveObsNote() { const name = document.getElementById('mObsNoteTitle').value.trim(); if(!name) return;const next=editingObsId?obsNotes.map(n=>n.id===editingObsId?{...n,name}:n):[...obsNotes,{id:createId(),name,folderId:activeObsFolderId,content:''}];if(!commitAppSections({procats_obs_notes:next}))return;obsNotes=next;editingObsId=null;closeModal('obsNoteModal');renderObsidian();renderObsEditor(); }
         function obsActionNote(action) {
             if(action === 'rename') { editingObsId = activeObsNoteId; document.getElementById('mObsNoteTitle').value = obsNotes.find(n=>n.id===activeObsNoteId).name; openModal('obsNoteModal', null, true); }
-            else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { obsNotes = obsNotes.filter(n=>n.id!==activeObsNoteId); saveObsData(); activeObsNoteId=null; renderObsEditor(); renderObsidian(); }); }
+            else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { window.ProcatsNoteTrash?.(obsNotes.filter(n=>n.id===activeObsNoteId));obsNotes = obsNotes.filter(n=>n.id!==activeObsNoteId); saveObsData(); activeObsNoteId=null; renderObsEditor(); renderObsidian(); }); }
         }
         function renderObsEditor() {
             const header = document.getElementById('obsEditorHeader'); const area = document.getElementById('obsEditorArea'); const empty = document.getElementById('obsEmptyState');
@@ -632,7 +632,7 @@
             catch {showSyncLimit();return false;}
         }
         function commitAppSections(updates){if(dataImportPending||Object.keys(updates).some(key=>blockedStorageKeys.has(key)))return false;try{ProcatsSync.commitSections(updates);return true;}catch(error){if(error.message==='backup-size')showSyncLimit();else warnStorage();return false;}}
-        function saveObsNoteContent() { if(!activeObsNoteId) return; const val = document.getElementById('obsEditorArea').value, next = obsNotes.map(n => n.id === activeObsNoteId ? {...n, content: val} : n); if(canSaveSection('procats_obs_notes',next)&&appStorage.setItem('procats_obs_notes',JSON.stringify(next)))obsNotes=next; }
+        function saveObsNoteContent() { if(!activeObsNoteId) return; window.ProcatsNoteHistory?.(obsNotes.find(n=>n.id===activeObsNoteId)); const val = document.getElementById('obsEditorArea').value, next = obsNotes.map(n => n.id === activeObsNoteId ? {...n, content: val} : n); if(canSaveSection('procats_obs_notes',next)&&appStorage.setItem('procats_obs_notes',JSON.stringify(next)))obsNotes=next; }
 
         // --- POST-IT NOTES
         let notes = readStoredJSON('yks_v5_notes', []);

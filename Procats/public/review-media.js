@@ -41,7 +41,13 @@ async function local(mode,action){
   tx.onabort=()=>reject(tx.error||Error('photo-storage'));
  });
 }
+// Local restore points share the account's deletion boundary, never photo keys.
+export function localHistory(uid){
+ const key=[uid,'local-versions:v1'];
+ return {read:()=>local('readonly',s=>s.get(key)),write:value=>local('readwrite',s=>s.put(value,key))};
+}
 export async function clearImages(uid){
+ if(typeof window!=='undefined')window.dispatchEvent?.(new CustomEvent('procats-history-end',{detail:uid}));
  if(typeof indexedDB==='undefined')return;
  await local('readwrite',store=>store.delete(IDBKeyRange.bound([uid,''],[uid,'\uffff'])));
 }

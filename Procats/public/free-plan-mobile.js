@@ -60,7 +60,7 @@
     }
     catalog.replaceChildren();if(!flat)return;
     const fragment=document.createDocumentFragment();
-    for(const note of [...obsNotes].reverse()){
+    for(const note of (window.ProcatsNoteSort?.([...obsNotes].reverse())||[...obsNotes].reverse())){
       const folder=names.get(note.folderId)||word('root');
       if(term && ![note.name,folder,note.content].some(value=>fold(value).includes(term)))continue;
       const row=document.createElement('div');row.className='plan-entry';row.classList.toggle('selected',note.id===activeObsNoteId);
