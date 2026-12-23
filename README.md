@@ -6,13 +6,12 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.0
+## What's new in 2.2.1
 
-Keep several pages of handwritten work together under one topic.
+This update addresses the archive filling up after just a few photo-based reviews.
 
-- Attach multiple photos and open a larger preview without leaving the review.
-- The home screen draws from 97 reflections, including 47 new entries. Each launch shows an unseen one until the set is exhausted.
-- Switching languages or returning to the same window keeps the current reflection.
+- Review notes and photos can use an 8 MB archive shared with the existing collection. The collection itself keeps its 2 MB allowance.
+- Existing archives remain readable. Update all devices before adding material beyond the previous limit.
 
 ## A study day in Procats
 

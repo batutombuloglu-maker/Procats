@@ -33,8 +33,20 @@
    return object(r)&&Object.keys(r).every(k=>reviewFields.has(k))&&Number.isSafeInteger(r.dueAt)&&r.dueAt>=0&&Number.isInteger(r.interval)&&r.interval>=0&&r.interval<=365&&Number.isSafeInteger(r.count)&&r.count>=0&&Number.isSafeInteger(r.lapses)&&r.lapses>=0&&Number.isSafeInteger(r.at)&&r.at>=0&&['','knew','hard','again'].includes(r.grade);
   });
  }
- function check(cards){if(!valid(cards))throw Error('knowledge-invalid');if(bytes({[key]:cards})>maxBytes)throw Error('knowledge-limit');return cards;}
- const snapshot=v=>object(v)&&Object.keys(v).length===1&&Object.keys(v).every(k=>k===key)&&(!Object.hasOwn(v,key)||valid(v[key])&&bytes(v)<=maxBytes);
+ // Keep the collection allowance intact. Study notes and their photos may
+ // use the additional space in the same atomic, account-scoped archive.
+ const reviewMaxBytes=8000000;
+ const isStudy=c=>c.source==='procats:study-review:v1'||c.source==='procats:study-photo:v1';
+ function check(cards){
+  if(!valid(cards))throw Error('knowledge-invalid');
+  const size=bytes({[key]:cards});
+  if(size>reviewMaxBytes || (size>maxBytes && bytes({[key]:cards.filter(c=>!isStudy(c))})>maxBytes))throw Error('knowledge-limit');
+  return cards;
+ }
+ function snapshot(v){
+  if(!object(v)||Object.keys(v).length!==1||!Object.hasOwn(v,key))return false;
+  try{check(v[key]);return true;}catch{return false;}
+ }
  const clean=(s,n)=>String(s||'').trim().slice(0,n),labels=(v,max,n)=>[...new Map(v.map(x=>clean(x,n)).filter(Boolean).map(x=>[fold(x),x])).values()].slice(0,max);
  function make(input,now=Date.now(),previous){
   const c={id:previous?.id??input.id,kind:input.kind||'fact',question:clean(input.question,500),answer:collectionAnswer(input)?String(input.answer||'').trim():clean(input.answer,12000),explanation:clean(input.explanation,12000),source:clean(input.source,1000),category:labels(input.category||[],5,80),tags:labels(input.tags||[],12,40),related:[...new Set(input.related||[])].filter(x=>x!==(previous?.id??input.id)).slice(0,20),image:input.image||'',imageSide:input.imageSide||'front',passage:clean(input.passage,12000),createdAt:previous?.createdAt??now,updatedAt:Math.max(now,(previous?.updatedAt??-1)+1),review:previous?structuredClone(previous.review):{dueAt:0,interval:0,count:0,lapses:0,at:0,grade:''}};
@@ -83,11 +95,44 @@
   else result.sort((a,b)=>schedule(a).dueAt-schedule(b).dueAt||a.createdAt-b.createdAt);
   return result.slice(0,limit).map(c=>c.id);
  }
- function pack(cards){check(cards);const shards=[[],[],[],[]];let i=0;for(const c of cards){if(bytes({[key]:[c]})>600000)throw Error('knowledge-limit');if(bytes({[key]:[...shards[i],c]})>600000)i++;if(i>=4)throw Error('knowledge-limit');shards[i].push(c);}return shards.map(a=>({[key]:a}));}
+ // Preserve the original layout whenever it fits. For larger review
+ // archives split the serialized snapshot, not individual card objects.
+ function pack(cards){
+  check(cards);
+  const overhead=bytes({[key]:[]});
+  const shards=[[],[],[],[]];
+  let i=0,size=overhead,total=overhead;
+  for(const c of cards){
+   const length=bytes(c);
+   if(overhead+length>600000)throw Error('knowledge-limit');
+   total+=length+1;
+   if(size+length+(shards[i].length?1:0)>600000){
+    if(++i===4)break;
+    size=overhead;
+   }
+   size+=length+(shards[i].length?1:0);
+   shards[i].push(c);
+  }
+  if(i<4 && total-1<=maxBytes)return shards.map(rows=>({[key]:rows}));
+  // Allow a layout change only for the study archive.
+  if(!cards.some(isStudy))throw Error('knowledge-limit');
+  const raw=new TextEncoder().encode(JSON.stringify({[key]:cards}));
+  const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+  const parts=[];
+  let offset=0;
+  for(let n=0;n<10;n++){
+   let end=Math.min(raw.length,offset+840000);
+   while(end<raw.length && (raw[end]&0xc0)===0x80)end--;
+   parts.push(decoder.decode(raw.subarray(offset,end)));
+   offset=end;
+  }
+  if(offset!==raw.length)throw Error('knowledge-limit');
+  return {parts};
+ }
  function paginate(cards,index=0,size=36){
   if(!Array.isArray(cards)||!Number.isInteger(size)||size<1||size>100)throw Error('knowledge-page');
   const total=cards.length,pages=Math.max(1,Math.ceil(total/size)),page=Math.max(0,Math.min(pages-1,Number.isFinite(index)?Math.floor(index):0)),offset=page*size;
   return {items:cards.slice(offset,offset+size),page,pages,total,start:total?offset+1:0,end:Math.min(total,offset+size)};
  }
- globalThis.ProcatsKnowledgeCore={key,metaKey,categories,kinds,maxBytes,maxCards,isReservedTag,visibleTags,mapOf,valid,snapshot,check,make,rate,update,filter,queue,pack,fold,paginate,calendarDue,schedule,typeGroups,contentTypes,typeInfo,typeOf,matchesType,withType};
+ globalThis.ProcatsKnowledgeCore={key,metaKey,categories,kinds,maxBytes,reviewMaxBytes,maxCards,isReservedTag,visibleTags,mapOf,valid,snapshot,check,make,rate,update,filter,queue,pack,fold,paginate,calendarDue,schedule,typeGroups,contentTypes,typeInfo,typeOf,matchesType,withType};
 })();

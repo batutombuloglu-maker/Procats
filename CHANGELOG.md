@@ -1,5 +1,14 @@
 # Procats release history
 
+## [2.2.1](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.1) · More room for study notes
+
+This update addresses the archive filling up after just a few photo-based reviews.
+
+- Review notes and photos can use an 8 MB archive shared with the existing collection. The collection itself keeps its 2 MB allowance.
+- Existing archives remain readable. Update all devices before adding material beyond the previous limit.
+
+[Compare with 2.2.0](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.0...v2.2.1)
+
 ## [2.2.0](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.0) · Multiple review photos and shuffled reflections
 
 Keep several pages of handwritten work together under one topic.

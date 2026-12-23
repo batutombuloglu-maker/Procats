@@ -117,3 +117,18 @@ test('two clients completing the same review while offline advance once and reta
  assert.equal(phone.store.getState().conflict,false);
  await phone.store.stop();await desktop.store.stop();
 });
+
+
+test('review photos have headroom above the old 2 MB limit and survive backup',async()=>{
+ const {encryptBackup,decryptBackup}=await import('../public/backup-crypto.js');
+ const image='data:image/jpeg;base64,/9j/'+'A'.repeat(49000);
+ const rows=Array.from({length:158},(_,i)=>card(1+i,{image,source:'procats:study-review:v1',answer:'📷 Türkçe'}));
+ const data={[C.key]:rows},packed=C.pack(rows),json=JSON.stringify(data);
+ assert.equal(packed.parts.length,10);
+ assert.equal(packed.parts.join('')===json,true);
+ assert.ok(packed.parts.every(p=>new TextEncoder().encode(p).length<=840000));
+ const encrypted=await encryptBackup(data,'Testing review archive');
+ const restored=await decryptBackup(encrypted,'Testing review archive');
+ assert.equal(JSON.stringify(restored)===json,true);
+ assert.throws(()=>C.pack(rows.concat(rows.slice(0,10).map(row=>({...row,id:row.id+300})))),/knowledge-limit/);
+});

@@ -1,7 +1,19 @@
 import {limits} from './security-limits.js';
 const iterations=600000, encoder=new TextEncoder();
-const encode=v=>{let s='';for(const n of new Uint8Array(v))s+=String.fromCharCode(n);return btoa(s);};
-function decode(v,max){if(typeof v!=='string'||v.length>max||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(v))throw Error('backup-invalid');return Uint8Array.from(atob(v),c=>c.charCodeAt(0));}
+// Bound temporary allocations for larger encrypted photo backups.
+function encode(v){
+ const bytes=new Uint8Array(v),chunks=[];
+ for(let i=0;i<bytes.length;i+=24576)chunks.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))));
+ return chunks.join('');
+}
+function decode(v,max){
+ if(typeof v!=='string'||v.length>max||v.length%4||/[^A-Za-z0-9+/=]/.test(v))throw Error('backup-invalid');
+ let binary;
+ try{binary=atob(v);}catch{throw Error('backup-invalid');}
+ const bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return bytes;
+}
 async function key(password,salt,usage){const material=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},material,{name:'AES-GCM',length:256},false,[usage]);}
 const aad=encoder.encode('Procats encrypted backup v1');
 export async function encryptBackup(data,password){

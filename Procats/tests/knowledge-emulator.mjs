@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import * as sdk from 'firebase/firestore';
 import {readFile} from 'node:fs/promises';
-import {createKnowledgeCloud,knowledgeDocuments as ids} from '../public/knowledge-cloud.js';
+import {createKnowledgeCloud,knowledgeDocuments as ids,reviewDocuments} from '../public/knowledge-cloud.js';
 import {createKnowledgeStore} from '../public/knowledge-store.js';
 import '../public/sync-merge.js';
 const env=await initializeTestEnvironment({projectId:'demo-procats',firestore:{rules:await readFile('firestore.rules','utf8')}}),claims={email_verified:true,auth_time:Math.floor(Date.now()/1000)},C=ProcatsKnowledgeCore;
@@ -19,6 +19,32 @@ try{
  const a=device(),b=device(),image='data:image/jpeg;base64,/9j/'+'A'.repeat(44000),cards=Array.from({length:29},(_,i)=>C.make({id:i+1,question:'Soru '+i,answer:'Cevap '+i,image},1000));a.store.commit(cards);await a.store.sync();assert.equal(a.store.getState().status,'synced');await b.store.sync();assert.deepEqual(b.store.get(),cards);checks++;
  const stale=await b.cloud.request('GET');a.store.commit(C.update(a.store.get(),{type:'rate',id:1,grade:'knew',now:2000}));b.store.commit(C.update(b.store.get(),{type:'save',card:{...cards[1],answer:'Yeni cevap'},now:2000}));await a.store.sync();const collision=await b.cloud.request('PUT',{data:stale.data,revision:stale.revision});assert.equal(collision.conflict,true);checks++;
  await b.store.sync();await a.store.sync();assert.equal(a.store.get()[0].review.grade,'knew');assert.equal(a.store.get()[1].answer,'Yeni cevap');assert.equal(a.store.getState().conflict,false);checks++;
+ // Cross 2 MB, read from a second client, grow near 8 MB and shrink again.
+ const makeLarge=n=>Array.from({length:n},(_,i)=>C.make({id:500+i,source:'procats:study-review:v1',question:'Fizik '+i,answer:'📷',image},1000));
+ const checkLarge=async n=>{
+  const rows=makeLarge(n);
+  a.store.commit(rows);await a.store.sync();
+  assert.equal(a.store.getState().status,'synced');
+  await b.store.sync();
+  assert.equal(JSON.stringify(b.store.get())===JSON.stringify(rows),true);checks++;
+ };
+ await checkLarge(55);
+ await fail(sdk.getDoc(ref(other,'review_part_1',user.uid)));
+ await fail(sdk.getDoc(ref(guest,'review_part_1',user.uid)));
+ await fail(sdk.setDoc(ref(a.db,'review_part_0',user.uid),wrap({},5)));
+ await fail(sdk.deleteDoc(ref(a.db,'review_part_0',user.uid)));
+ await checkLarge(177);
+ await checkLarge(1);
+ assert.equal((await sdk.getDocFromServer(ref(a.db,'review_part_0',user.uid))).exists(),false);
+ await checkLarge(55);
  const main=ref(a.db,'main',user.uid);await pass(sdk.setDoc(main,wrap({yks_v3_days:[],yks_v3_tasks:[]},1)));assert.equal((await sdk.getDoc(main)).data().revision,1);await a.store.stop();await b.store.stop();
+ const cleanup=names=>{
+  const writes=sdk.writeBatch(a.db);
+  for(const id of names)writes.delete(ref(a.db,id,user.uid));
+  writes.set(sdk.doc(a.db,'users',user.uid,'account','deletion'),{requestedAt:sdk.serverTimestamp()});
+  return writes.commit();
+ };
+ await fail(cleanup([...ids,'main','lists']));
+ await pass(cleanup([...ids,...reviewDocuments,'main','lists']));
  console.log('PASS: '+checks+' knowledge authorization, atomic shard, stale revision, cross-device and deletion checks.');
 }finally{await env.cleanup();}

@@ -26,7 +26,7 @@ export function createKnowledgeStore({storage,cloudFactory,flush,isLocalSaved=()
  function write(next){writing=true;try{const raw=JSON.stringify(next);storage.setItem(key,raw);lists=clone(next);lastRaw=raw;dataJSON=raw;writeMeta();}finally{writing=false;}publish();}
  function check(){if(closed||invalid)throw Error('lists-locked');}
  function refresh(){if(writing||closed||invalid)return;try{const raw=storage.getItem(key)||'[]';if(raw===lastRaw)return;const current=JSON.parse(raw);if(!valid(current))throw Error('Invalid lists');lastRaw=raw;if(!same(current,lists)){lists=current;dataJSON=JSON.stringify(lists);dueAt=Date.now()+delay;status=conflict?'conflict':'pending';schedule();publish();}}catch{invalid=true;status='invalid';publish();}}
- function commit(next){check();if(!valid(next))throw Error('lists-invalid');if(new TextEncoder().encode(JSON.stringify({[key]:next})).length>2000000)throw Error('lists-limit');write(next);dueAt=Date.now()+delay;status=conflict?'conflict':'pending';schedule();publish();}
+ function commit(next){check();if(!valid(next))throw Error('lists-invalid');write(next);dueAt=Date.now()+delay;status=conflict?'conflict':'pending';schedule();publish();}
  function accept(remote){
   const remoteLists=remote.data[key]||[];
   const result=merge({[key]:base},{[key]:lists},{[key]:remoteLists});

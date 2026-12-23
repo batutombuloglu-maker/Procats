@@ -20,6 +20,23 @@ service cloud.firestore {
     && getAfter(/databases/$(database)/documents/users/$(uid)/state/knowledge_2).data.revision == revision
     && getAfter(/databases/$(database)/documents/users/$(uid)/state/knowledge_3).data.revision == revision;
   }
+  function reviewGone(uid) {
+   return !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_0)
+    && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_1)
+    && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_2)
+    && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_3)
+    && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_4)
+    && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/review_part_5);
+  }
+  function reviewWrite(uid) {
+   let root = getAfter(/databases/$(database)/documents/users/$(uid)/state/knowledge).data;
+   return root.updatedAt == request.time && root.revision == request.resource.data.revision
+    && root.payload == '{"version":2,"shards":10}';
+  }
+  function shrinkingArchive(uid) {
+   let root = getAfter(/databases/$(database)/documents/users/$(uid)/state/knowledge).data;
+   return root.updatedAt == request.time && root.payload == '{"version":1,"shards":4}';
+  }
   match /users/{uid}/state/main {
    allow get: if liveOwner(uid);
    allow list: if false;
@@ -40,7 +57,16 @@ service cloud.firestore {
    allow get: if part in ['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'] && liveOwner(uid);
    allow create: if part in ['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'] && liveOwner(uid) && !existsAfter(marker(uid)) && validState() && request.resource.data.revision == 1 && coherentKnowledge(uid, 1);
    allow update: if part in ['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'] && liveOwner(uid) && !existsAfter(marker(uid)) && validState() && request.resource.data.revision == resource.data.revision+1 && coherentKnowledge(uid, request.resource.data.revision);
-   allow delete: if part in ['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'] && recentOwner(uid) && existsAfter(marker(uid));
+   allow delete: if part in ['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'] && recentOwner(uid) && existsAfter(marker(uid))
+    && (part != 'knowledge' || reviewGone(uid));
+  }
+  // Extra review data is private and changes only with the archive manifest.
+  match /users/{uid}/state/{extra} {
+   allow get: if extra.matches('review_part_[0-5]') && liveOwner(uid);
+   allow create, update: if extra.matches('review_part_[0-5]') && liveOwner(uid)
+    && !existsAfter(marker(uid)) && validState() && reviewWrite(uid);
+   allow delete: if extra.matches('review_part_[0-5]') &&
+    ((recentOwner(uid) && existsAfter(marker(uid))) || (liveOwner(uid) && shrinkingArchive(uid)));
   }
   match /users/{uid}/account/deletion {
    allow get: if owner(uid);

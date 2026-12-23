@@ -344,7 +344,7 @@ const categorySource = 'procats:study-category:v1';
     catch{failed++;}
     if(token!==editSession||!editor.open)return;
     if(!image)continue;
-    if(images.reduce((n,src)=>n+src.length,image.length)>ProcatsKnowledgeCore.maxBytes){
+    if(images.reduce((n,src)=>n+src.length,image.length)>ProcatsKnowledgeCore.reviewMaxBytes){
      limit=true;break;
     }
     images.push(image);added++;
@@ -378,7 +378,7 @@ const categorySource = 'procats:study-category:v1';
    const card=ProcatsKnowledgeCore.make({...prior,id:prior?.id??(Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000),source,kind:'fact',question:title,answer:note||'📷',image:images[0]||'',category:[subjectsInput.value],tags,origin:prior?.origin||'0',example:prior?.example||''},Date.now(),prior);
    if(!prior&&all.some(r=>r.id===card.id))throw Error('changed');
    commit(withReviewImages(all,card,images));editor.close();say('Konu kaydedildi.');render();
-  }catch(error){$('rpImgStatus').textContent=error.message==='knowledge-limit'?'Arşiv dolu. Fotoğraf sayısını azaltıp yeniden dene.':'Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
+  }catch(error){$('rpImgStatus').textContent=error.message==='knowledge-limit'?'Tekrar Planı ve Bilgi Koleksiyonu toplam 8 MB sınırına ulaştı. Not kaydedilmedi. Daha az fotoğrafla yeniden dene.':'Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
  };
  function open(r){
   $('rpProgress').textContent = session.length > 1 ? (session.indexOf(r.id)+1) + ' / ' + session.length : '';
