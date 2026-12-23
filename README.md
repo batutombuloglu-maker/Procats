@@ -6,13 +6,12 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.1.8
+## What's new in 2.1.9
 
-Turn a study note or a photo into a topic you can revisit.
+Start with the topics due today, even when your library spans multiple subjects.
 
-- Add a subject, title and the material you want to remember.
-- Review a topic on days 3, 7, 14 and 30, then every 30 days.
-- Enable Android reminders for pending topics. Changes start syncing as soon as you save.
+- Group topics into custom categories and review a single subject or the whole daily queue.
+- The OLED timer moves gently around the center and keeps the display awake on supported devices while the countdown is visible and running.
 
 ## A study day in Procats
 

@@ -2,6 +2,12 @@ import './timer-alerts.js';
 import {ProcatsDevice} from './device-store.js';
 import {Capacitor,registerPlugin,SystemBars,SystemBarsStyle} from '@capacitor/core';import {App} from '@capacitor/app';import {Filesystem,Directory} from '@capacitor/filesystem';import {Share} from '@capacitor/share';
 const native=Capacitor.isNativePlatform();window.ProcatsNative={isNative:native};
+if (Capacitor.getPlatform() === 'android') {
+ window.ProcatsKeepScreenOn = enabled => ProcatsDevice.keepScreenOn({enabled});
+ App.addListener('appStateChange', ({isActive}) => {
+  window.dispatchEvent(new CustomEvent('procats-screen-active', {detail:isActive}));
+ });
+}
 window.ProcatsShareLink=options=>Share.share(options);
 const clear=async()=>{if(native)await Filesystem.rmdir({directory:Directory.Cache,path:'exports',recursive:true}).catch(()=>{});};
 window.ProcatsFiles={clear,async save(blob,name){

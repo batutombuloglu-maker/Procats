@@ -1,5 +1,1 @@
-{
-  "projects": {
-    "default": "procats-example"
-  }
-}
+{"projects":{"default":"YOUR_FIREBASE_PROJECT"}}

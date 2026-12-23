@@ -117,4 +117,3 @@ test('two clients completing the same review while offline advance once and reta
  assert.equal(phone.store.getState().conflict,false);
  await phone.store.stop();await desktop.store.stop();
 });
-

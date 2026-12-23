@@ -25,7 +25,7 @@ body:has(#view-timers.active.timer-oled-active)>.view-container::before,body:has
 #view-timers.timer-oled-active::before,#view-timers.timer-oled-active::after{display:none!important}
 #view-timers.timer-oled-active .live-clock,#view-timers.timer-oled-active .timer-help{display:none!important}
 #view-timers.timer-oled-active .timer-new-face{width:min(460px,78vw,60vh);margin:0}
-.timer-oled-face{position:relative;aspect-ratio:1;transition:transform 3s linear;pointer-events:none;color:#9198a2}
+.timer-oled-face{position:relative;aspect-ratio:1;transition:transform 1s linear;pointer-events:none;color:#9198a2}
 .timer-oled-face svg{display:block;width:100%;height:100%}.oled-ring{fill:none;stroke:color-mix(in srgb,var(--accent-color) 60%,#000);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:160px 160px}
 .oled-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .oled-digits{font:400 clamp(26px,7vw,57px)/1.2 'Consolas','Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#989fa9;text-shadow:none}
@@ -50,6 +50,7 @@ body:has(#view-timers.active.timer-oled-active)>.view-container::before,body:has
  #view-timers.timer-oled-active .timer-new-face{width:min(80vw,360px,56vh);margin-bottom:65px}#view-timers.timer-oled-active .timer-duration-controls{bottom:103px;width:calc(100% - 40px)}#view-timers.timer-oled-active .timer-controls{width:calc(100% - 40px)}#view-timers.timer-oled-active .timer-controls button{padding:13px 8px}.timer-face-remaining{font-size:19px}
 }
 @media(max-height:560px) and (min-width:761px){#view-timers[data-timer-view="exam"]{padding-top:70px;gap:10px}.timer-clock-svg{width:190px}.timer-exam-face{gap:8px}#view-timers.timer-oled-active .timer-new-face{width:min(300px,65vh);margin-bottom:20px}#view-timers.timer-oled-active .timer-duration-controls{bottom:90px;left:25px}.timer-oled-tip{top:60px}}
+#view-timers.timer-controls-asleep .timer-new-face{margin:0}
 @media(prefers-reduced-motion:reduce){.timer-oled-face{transition:none}}
 
 /* Full-screen clock is a presentation state; countdown/alarm data is untouched. */

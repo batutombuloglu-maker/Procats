@@ -21,6 +21,9 @@
  }
  function digits(seconds){const s=Math.max(0,Math.floor(seconds)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
  // The complete OLED dial moves, including its numbers, not only the progress arc.
- function shift(now){const points=[[0,0],[14,-10],[-12,12],[16,10],[-15,-12],[3,16],[-16,2],[8,-16]];return points[Math.floor(now/40000)%points.length];}
+ function shift(now){
+  const angle = 2 * Math.PI * (now % 120000) / 120000;
+  return [12 * Math.sin(angle), 8 * Math.sin(2 * angle)];
+ }
  globalThis.ProcatsTimerViewCore={model,point,sector,digits,shift};
 })();

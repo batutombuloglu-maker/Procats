@@ -55,6 +55,44 @@
  function choose(value){if(expanded&&value!=='exam')exitExpanded();mode=value;try{appStorage.setItem('procats_timer_view_v1',value);}catch{}wake();render();buttons.get(value).focus({preventScroll:true});}
  function timeLabel(timestamp){return new Date(timestamp).toLocaleTimeString(currentLang,{hour:'2-digit',minute:'2-digit',hour12:false});}
  let labels='',layout='',frameTimer=null;
+ let foreground = true;
+ let wantsScreen = false;
+ let screenLock = null;
+ let requesting = false;
+ let retryAt = 0;
+ function setScreenAwake(enabled) {
+  const changed = wantsScreen !== enabled;
+  wantsScreen = enabled;
+  if (window.ProcatsKeepScreenOn) {
+   if (changed) window.ProcatsKeepScreenOn(enabled).catch(() => {
+    if (enabled && wantsScreen) wantsScreen = false;
+   });
+   return;
+  }
+  if (!enabled) {
+   retryAt = 0;
+   const prior = screenLock;
+   screenLock = null;
+   if (prior) void prior.release().catch(() => {});
+   return;
+  }
+  if (!navigator.wakeLock || requesting || screenLock || Date.now() < retryAt) return;
+  requesting = true;
+  navigator.wakeLock.request('screen').then(lock => {
+   if (!wantsScreen || document.hidden) return lock.release();
+   screenLock = lock;
+   lock.addEventListener('release', () => {
+    if (screenLock === lock) screenLock = null;
+   }, {once:true});
+  }).catch(() => { retryAt = Date.now() + 15000; })
+    .finally(() => { requesting = false; });
+ }
+ window.addEventListener('procats-screen-active', e => {
+  foreground = e.detail;
+  render(true);
+ });
+ window.addEventListener('pagehide', () => setScreenAwake(false));
+ window.addEventListener('pageshow', () => render(true));
  function render(force=false){
   const active=root.classList.contains('active');if(expanded&&!active)exitExpanded();
   // Inactive views have no periodic DOM work. The native alarm and duration
@@ -62,6 +100,7 @@
   if((!active||document.hidden)&&!force)return;
   const state=window.ProcatsTimerState(),now=Date.now(),m=C.model(state,now);
   if(lastRemaining>0&&m.remaining===0&&state.duration>0)finished=true;if(m.remaining>0||state.duration===0)finished=false;lastRemaining=m.remaining;
+  setScreenAwake(mode === 'oled' && active && foreground && !document.hidden && state.running && m.remaining > 0);
   const layoutKey=mode+':'+active;
   if(layout!==layoutKey){layout=layoutKey;root.dataset.timerView=mode;root.classList.toggle('timer-oled-active',mode==='oled'&&active);classic.hidden=mode!=='classic';face.hidden=mode==='classic';clock.hidden=mode!=='exam';oled.hidden=mode!=='oled';back.hidden=mode!=='oled';full.hidden=mode!=='exam';for(const [key,b]of buttons)b.setAttribute('aria-pressed',String(key===mode));}
   if(labels!==currentLang){labels=currentLang;full.textContent='⛶ '+fullWords()[0];fullExit.textContent='↙ '+fullWords()[1];full.setAttribute('aria-label',fullWords()[0]);fullExit.setAttribute('aria-label',fullWords()[1]);back.textContent='‹ '+L('exit');tabs.setAttribute('aria-label',L('views'));for(const [key,b]of buttons)b.textContent=L(key);}
@@ -79,7 +118,8 @@
   }else{
    oledDigits.textContent=C.digits(m.remaining);oledCaption.textContent=L('remaining');oledState.textContent=L(finished?'complete':state.running?'running':m.remaining?'paused':'idle');
    ring.setAttribute('stroke-dasharray',`${m.fraction*100} 100`);ring.style.visibility=m.remaining?'visible':'hidden';
-   const [x,y]=C.shift(now);oled.style.transform=`translate(${x}px,${y}px)`;tip.textContent=L('tap')+' · '+L('oledHelp');
+   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const [x,y]=C.shift(reduced ? Math.floor(now/15000)*15000 : now);oled.style.transform=`translate(${x}px,${y}px)`;tip.textContent=L('tap')+' · '+L('oledHelp');
   }
  }
  root.addEventListener('pointerdown',e=>{keyboard=false;if(root.classList.contains('timer-controls-asleep')){suppressClickUntil=Date.now()+600;wake();e.preventDefault();e.stopImmediatePropagation();}else wake();},true);
@@ -89,6 +129,6 @@
  new MutationObserver(()=>{const active=root.classList.contains('active');if(active!==wasActive){wasActive=active;wake();render(true);scheduleFrames();}}).observe(root,{attributes:true,attributeFilter:['class']});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  function scheduleFrames(){clearTimeout(frameTimer);frameTimer=null;if(!document.hidden&&root.classList.contains('active'))frameTimer=setTimeout(()=>{render();scheduleFrames();},1000);}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();render(true);}scheduleFrames();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();render(true);scheduleFrames();});
  window.ProcatsTimerViews={render,choose,getMode:()=>mode,isOLED:()=>mode==='oled'&&root.classList.contains('active')};render(true);scheduleFrames();
 })();

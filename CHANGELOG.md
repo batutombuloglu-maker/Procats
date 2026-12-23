@@ -1,5 +1,14 @@
 # Procats release history
 
+## [2.1.9](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.1.9) · Review categories and the OLED timer
+
+Start with the topics due today, even when your library spans multiple subjects.
+
+- Group topics into custom categories and review a single subject or the whole daily queue.
+- The OLED timer moves gently around the center and keeps the display awake on supported devices while the countdown is visible and running.
+
+[Compare with 2.1.8](https://github.com/batutombuloglu-maker/Procats/compare/v2.1.8...v2.1.9)
+
 ## [2.1.8](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.1.8) · Review Plan and Android reminders
 
 Turn a study note or a photo into a topic you can revisit.
