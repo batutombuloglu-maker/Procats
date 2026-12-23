@@ -402,8 +402,8 @@
         #syncStatus{position:fixed;bottom:8px;right:16px;z-index:60;max-width:calc(100vw - 88px);border:0;border-radius:8px;background:var(--bg-card);color:var(--text-secondary);font-size:12px;padding:5px 9px;cursor:pointer}
         #syncModal .modal-actions{flex-wrap:wrap}#syncModal p{line-height:1.6;margin:14px 0}#syncModal button{font-size:14px}#syncAccount{overflow-wrap:anywhere}
     </style>
-<link rel="stylesheet" href="/mobile.css?v=2.2.1">
-<link rel="stylesheet" href="/account.css?v=2.2.1"><link rel="stylesheet" href="/weekly-summary.css?v=2.2.1">
+<link rel="stylesheet" href="/mobile.css?v=2.2.2">
+<link rel="stylesheet" href="/account.css?v=2.2.2"><link rel="stylesheet" href="/weekly-summary.css?v=2.2.2">
 <link rel="stylesheet" href="/experience.css">
 <link rel="stylesheet" href="/release.css">
 <link rel="stylesheet" href="/upgrade.css">
@@ -578,8 +578,16 @@
  <p id="rpImgStatus" role="status"></p><footer><button type="button" id="rpCancel">Vazgeç</button><button id="rpSave">Kaydet</button></footer></form></dialog>
  <dialog id="rpReader" aria-labelledby="rpReadingTitle"><header><span id="rpMeta"></span><small id="rpProgress"></small><button id="rpExpand" type="button">Odak görünümü</button><button id="rpClose" type="button" aria-label="Kapat">×</button></header><div id="rpScroll"><h2 id="rpReadingTitle"></h2><p id="rpText"></p><div id="rpPhotos" class="rp-gallery"></div></div><footer><button id="rpEdit">Düzenle</button><button id="rpDelete">Sil</button><button id="rpDone">Tekrar ettim</button></footer></dialog>
  <dialog id="rpPreview" aria-label="Fotoğraf önizleme">
-  <header><strong id="rpPosition" aria-live="polite"></strong><button type="button" id="rpZoom" aria-pressed="false">Büyüt</button><button type="button" id="rpDismiss" aria-label="Önizlemeyi kapat" autofocus>×</button></header>
-  <div id="rpCanvas" tabindex="0"><img id="rpFull" alt=""></div>
+  <header>
+   <strong id="rpPosition" aria-live="polite"></strong>
+   <div class="rp-magnify">
+    <button type="button" id="rpMinus" aria-label="Uzaklaştır">−</button>
+    <button type="button" id="rpZoom" aria-label="Fotoğrafı ekrana sığdır" title="Ekrana sığdır">100%</button>
+    <button type="button" id="rpPlus" aria-label="Yakınlaştır">+</button>
+   </div>
+   <button type="button" id="rpDismiss" aria-label="Önizlemeyi kapat" autofocus>×</button>
+  </header>
+  <div id="rpCanvas" tabindex="0" aria-label="Fotoğrafı iki parmakla veya fare tekerleğiyle büyüt, sürükleyerek gez"><img id="rpFull" draggable="false" alt=""><span id="rpLoading" role="status"></span></div>
   <footer><button type="button" id="rpPrev">← Önceki</button><button type="button" id="rpNext">Sonraki →</button></footer>
  </dialog>
 </section>

@@ -1,7 +1,7 @@
 import './knowledge-core.js';
 export const knowledgeDocuments=['knowledge','knowledge_0','knowledge_1','knowledge_2','knowledge_3'];
 export const reviewDocuments=Array.from({length:6},(_,i)=>'review_part_'+i);
-export function createKnowledgeCloud({sdk,db,auth,user,cached}){
+export function createKnowledgeCloud({media,sdk,db,auth,user,cached}){
  const C=globalThis.ProcatsKnowledgeCore,refs=knowledgeDocuments.map(id=>sdk.doc(db,'users',user.uid,'state',id));let latest=null,observedRevision=null,active=true,unsubscribe=null,subscribed=false,changed=()=>{},onError=()=>{},seen=cached?.revision??0;
  const check=()=>{if(!active||auth.currentUser?.uid!==user.uid||!auth.currentUser.emailVerified)throw Object.assign(Error('Account changed'),{code:'account-changed'});};
  const invalid=()=>Object.assign(Error('Invalid knowledge archive'),{code:'invalid-data'});
@@ -63,12 +63,20 @@ export function createKnowledgeCloud({sdk,db,auth,user,cached}){
   async request(method,payload){check();
    if(method==='GET'){if(unsubscribe&&latest&&observedRevision===latest.revision)return structuredClone(latest);const result=await sdk.runTransaction(db,async tx=>{check();const docs=await readArchive(tx);check();return decode(docs);});seen=Math.max(seen,result.revision);latest=structuredClone(result);watch();return result;}
    if(method!=='PUT'||!C.snapshot(payload?.data)||!Number.isSafeInteger(payload.revision)||payload.revision<0)throw invalid();
+   const previous=latest?.data[C.key]||cached?.base?.[C.key]||[];
    const documents=encode(payload.data[C.key]);
+   if(media){await media.upload(payload.data[C.key],previous);check();}
    if(documents.length>knowledgeDocuments.length)expand();
    return sdk.runTransaction(db,async tx=>{check();const docs=await readArchive(tx);check();const remote=decode(docs);if(remote.revision!==payload.revision)return {conflict:true,...remote};const revision=remote.revision+1;
     for(let i=0;i<documents.length;i++)tx.set(refs[i],{payload:documents[i],revision,updatedAt:sdk.serverTimestamp()});
     for(let i=documents.length;i<docs.length;i++)tx.delete(refs[i]);
-    return {revision};}).then(result=>{if(!result.conflict)latest={data:structuredClone(payload.data),revision:result.revision};return result;});
+    return {revision};}).then(async result=>{
+     if(!result.conflict){
+      latest={data:structuredClone(payload.data),revision:result.revision};
+      if(media)await media.removeUnused(previous,payload.data[C.key],result.revision).catch(()=>{});
+     }
+     return result;
+    });
   },
   subscribe(listener,errorListener){changed=listener;onError=errorListener||(()=>{});subscribed=true;watch();},
   stop(){active=false;unsubscribe?.();unsubscribe=null;}

@@ -27,7 +27,8 @@
    if(!text(c.explanation,12000)||!text(c.source,1000)||!stringList(c.category,5,80)||!stringList(c.tags,12,40)||!Array.isArray(c.related)||c.related.length>20||c.related.some(x=>!id(x)||x===c.id)||new Set(c.related).size!==c.related.length)return false;
    for(const k of ['author','work','origin','example','meaning'])if(!text(c[k],2000))return false;
    if(!text(c.passage,12000))return false;
-   if(!['front','back'].includes(c.imageSide)||!(c.image===''||text(c.image,50000)&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(c.image)))return false;
+   const original=isStudy(c)&&text(c.image,92)&&/^photo:(jpeg|png|webp):[1-9]\d{0,7}:[0-9a-f]{64}$/.test(c.image)&&Number(c.image.split(':')[2])<=15*1024*1024;
+   if(!['front','back'].includes(c.imageSide)||!(c.image===''||original||text(c.image,50000)&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(c.image)))return false;
    if(!Number.isSafeInteger(c.createdAt)||c.createdAt<0||!Number.isSafeInteger(c.updatedAt)||c.updatedAt<c.createdAt)return false;
    const r=c.review;
    return object(r)&&Object.keys(r).every(k=>reviewFields.has(k))&&Number.isSafeInteger(r.dueAt)&&r.dueAt>=0&&Number.isInteger(r.interval)&&r.interval>=0&&r.interval<=365&&Number.isSafeInteger(r.count)&&r.count>=0&&Number.isSafeInteger(r.lapses)&&r.lapses>=0&&Number.isSafeInteger(r.at)&&r.at>=0&&['','knew','hard','again'].includes(r.grade);

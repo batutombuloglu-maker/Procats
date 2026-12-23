@@ -6,12 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.1
+## What's new in 2.2.2
 
-This update addresses the archive filling up after just a few photo-based reviews.
+Read small handwriting and diagrams without losing detail when you zoom in.
 
-- Review notes and photos can use an 8 MB archive shared with the existing collection. The collection itself keeps its 2 MB allowance.
-- Existing archives remain readable. Update all devices before adding material beyond the previous limit.
+- New JPEG, PNG and WebP uploads retain the original file. Photos sync separately from the note archive.
+- Pinch or scroll to zoom, drag to pan and tap the percentage to return to the starting view.
+- Previously compressed photos keep their existing quality. Add the original file again to recover detail. Original files may include camera metadata.
 
 ## A study day in Procats
 

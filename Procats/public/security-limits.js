@@ -1,5 +1,5 @@
 // Applied to imports before mutation; existing records remain readable/exportable.
-export const limits = Object.freeze({cloudBytes:850000,fileBytes:16*1024*1024,textLength:850000,records:50000});
+export const limits = Object.freeze({cloudBytes:850000,fileBytes:16*1024*1024,backupBytes:128*1024*1024,textLength:850000,records:50000});
 export function checkStructure(value) {
  let nodes=0;
  function visit(v,depth=0){

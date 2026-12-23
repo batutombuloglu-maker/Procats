@@ -7,7 +7,7 @@ import {buildCollectionPack, checkCollectionAddition, collectionArchiveKey, coll
 // clocks, selection state and activity ledgers are never replaced here.
 export const addKeys=Object.freeze(['procats_folders','yks_v3_days','yks_v3_tasks','yks_v5_notes','yks_v7_bookmarks','yks_v8_archives','procats_obs_folders','procats_obs_notes','procats_reminders','procats_exams_v1','procats_lists_v1',collectionArchiveKey]);
 const independent=new Set(['procats_lists_v1',collectionArchiveKey]);
-const ignoredKeys=new Set(['yks_v6_activity','procats_activity_v1','procats_sw','procats_timer','procats_exam_selection_v1','procats_navigation_v1','procats-device-settings-v1','procats_theme','procats_lang','yks_v3_sidebarWidth','procats_obs_sidebarWidth']);
+const ignoredKeys=new Set(['reviewOriginals','yks_v6_activity','procats_activity_v1','procats_sw','procats_timer','procats_exam_selection_v1','procats_navigation_v1','procats-device-settings-v1','procats_theme','procats_lang','yks_v3_sidebarWidth','procats_obs_sidebarWidth']);
 const metadata=new Set(['format','version','exportDate','id','title','description','source','createdAt']);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const fold=x=>String(x??'').normalize('NFC').replace(/\r\n?/g,'\n').trim();

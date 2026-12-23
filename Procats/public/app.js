@@ -753,7 +753,7 @@
         }
         async function exportData() {
             const password=await ProcatsBackupUI.password('create');if(password===null)return;
-            try {const encrypted=await ProcatsBackupCrypto.encryptBackup(createBackupData(),password);await ProcatsFiles.save(new Blob([JSON.stringify(encrypted)],{type:'application/json'}),'Procats_Backup_'+localDate()+'.procats.json');}
+            try {const encrypted=await ProcatsBackupCrypto.encryptBackup(await ProcatsReviewMedia.backup(createBackupData()),password);await ProcatsFiles.save(new Blob([JSON.stringify(encrypted)],{type:'application/json'}),'Procats_Backup_'+localDate()+'.procats.json');}
             catch(error){showCustomAlert(error.message==='backup-size'?ProcatsBackupUI.text().size:t('alert_import_err'));}
         }
         function prepareBackupData(data) {
@@ -792,13 +792,13 @@
         }
         async function importData(event) {
             const input=event.target,file=input.files?.[0];input.value='';if(!file)return;
-            if(file.size>ProcatsLimits.fileBytes){showCustomAlert(ProcatsBackupUI.text().size);return;}
+            if(file.size>ProcatsLimits.backupBytes){showCustomAlert(ProcatsBackupUI.text().size);return;}
             try {
                 let imported=JSON.parse(await file.text());const legacy=imported?.format!=='procats-encrypted';
                 if(!legacy){const password=await ProcatsBackupUI.password('open');if(password===null)return;imported=await ProcatsBackupCrypto.decryptBackup(imported,password);}
                 const updates=prepareBackupData(imported);
                 showCustomConfirm(ProcatsBackupUI.preview(updates,legacy),async()=>{
-                    try {const current=prepareBackupData(imported);if(await restoreBackupData(current))showCustomAlert(t('alert_import_suc'),()=>location.reload());}
+                    try {const current=prepareBackupData(imported);await ProcatsReviewMedia.restore(imported,current);if(await restoreBackupData(current))showCustomAlert(t('alert_import_suc'),()=>location.reload());}
                     catch(error){showCustomAlert(error.message==='backup-size'?ProcatsBackupUI.text().size:t('alert_import_err'));}
                 });
             }catch(error){showCustomAlert(error.message==='backup-size'?ProcatsBackupUI.text().size:error.message==='backup-unlock'?ProcatsBackupUI.text().failed:t('alert_import_err'));}

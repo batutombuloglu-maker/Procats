@@ -1,4 +1,5 @@
-import {prepareKnowledgeImage} from './knowledge-image.js';
+import {pickedPhoto} from './review-media.js';
+import {attachZoom} from './review-zoom.js';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {Capacitor} from '@capacitor/core';
 
@@ -257,20 +258,39 @@ const categorySource = 'procats:study-category:v1';
 
  const preview=$('rpPreview'),canvas=$('rpCanvas'),full=$('rpFull');
  let slides=[],position=0,editSession=0;
- function zoom(on){
-  canvas.classList.toggle('zoomed',on);
-  $('rpZoom').textContent=on?'Sığdır':'Büyüt';
-  $('rpZoom').setAttribute('aria-pressed',String(on));
-  canvas.scrollLeft=on?(canvas.scrollWidth-canvas.clientWidth)/2:0;
-  canvas.scrollTop=on?(canvas.scrollHeight-canvas.clientHeight)/2:0;
+ const resetZoom=attachZoom(canvas,full,preview);
+ const media=window.ProcatsReviewMedia,drafts=new Map(),assets=new WeakMap();
+ function clearImage(img){
+  const previous=assets.get(img);
+  if(previous?.url)URL.revokeObjectURL(previous.url);
+  assets.delete(img);img.removeAttribute('src');
+ }
+ async function display(img,key){
+  clearImage(img);
+  const token={};assets.set(img,token);
+  const loading=img===full?$('rpLoading'):null;
+  if(loading)loading.textContent='';
+  if(!key.startsWith('photo:')){img.src=key;return;}
+  if(loading)loading.textContent='Fotoğraf açılıyor…';
+  try{
+   const blob=drafts.get(key)||await media.resolve(key);
+   if(assets.get(img)!==token)return;
+   token.url=URL.createObjectURL(blob);
+   img.src=token.url;
+   if(loading)loading.textContent='';
+  }catch{
+   if(assets.get(img)!==token)return;
+   img.alt='Fotoğraf yüklenemedi';
+   if(loading)loading.textContent='Fotoğraf açılmadı. Bağlantını kontrol edip yeniden dene.';
+  }
  }
  function slide(index){
   position=(index+slides.length)%slides.length;
-  full.src=slides[position];
+  resetZoom();display(full,slides[position]);
   full.alt='Konu fotoğrafı '+(position+1);
   $('rpPosition').textContent=(position+1)+' / '+slides.length;
   $('rpPrev').parentElement.hidden=slides.length===1;
-  zoom(false);
+
  }
  function showPhoto(list,index){
   slides=list.slice();
@@ -280,15 +300,16 @@ const categorySource = 'procats:study-category:v1';
  $('rpDismiss').onclick=()=>preview.close();
  $('rpPrev').onclick=()=>slide(position-1);
  $('rpNext').onclick=()=>slide(position+1);
- $('rpZoom').onclick=full.onclick=()=>zoom(!canvas.classList.contains('zoomed'));
  preview.onkeydown=e=>{
   if(slides.length<2 || canvas.classList.contains('zoomed'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    e.preventDefault();slide(position+(e.key==='ArrowRight'?1:-1));
   }
  };
- preview.onclose=()=>{slides=[];full.removeAttribute('src');};
+ preview.onclose=()=>{if(!preview.open){slides=[];clearImage(full);resetZoom();}};
+ reader.onclose=()=>{if(!reader.open)gallery($('rpPhotos'),[]);};
  function gallery(root,list,editable=false){
+  root.querySelectorAll("img").forEach(clearImage);
   root.replaceChildren();
   list.forEach((uri,index)=>{
    const frame=document.createElement('div');
@@ -296,7 +317,7 @@ const categorySource = 'procats:study-category:v1';
    show.className='rp-photo';
    show.setAttribute('aria-label','Fotoğrafı önizle · '+(index+1)+' / '+list.length);
    const img=new Image();
-   img.alt='Konu fotoğrafı '+(index+1);img.src=uri;
+   img.alt='Konu fotoğrafı '+(index+1);img.loading='lazy';display(img,uri);
    if(!editable && !index)img.id='rpPicture';
    show.append(img);
    frame.append(show);
@@ -318,7 +339,7 @@ const categorySource = 'procats:study-category:v1';
   for(const id of ['rpSave','rpFile','rpCamera'])$(id).disabled=value;
  }
  function edit(r){
-  editSession++;busy(false);
+  editSession++;drafts.clear();busy(false);
   editing=r;images=reviewImages(store.get(),r);form.reset();setupSelection(r);
   $('rpTitle').value=r?.question||'';$('rpNote').value=r?.answer==='📷'?'':r?.answer||'';
   $('rpEditHeading').textContent=r?'Konuyu düzenle':'Konu ekle';
@@ -327,7 +348,7 @@ const categorySource = 'procats:study-category:v1';
  }
  editor.onclose=()=>{
   if(editor.open)return;
-  editSession++;images=[];editing=null;refreshPhotos();busy(false);
+  editSession++;drafts.clear();images=[];editing=null;refreshPhotos();busy(false);
  };
  async function fileChanged(e){
   const files=Array.from(e.target.files);
@@ -340,7 +361,7 @@ const categorySource = 'procats:study-category:v1';
    for(const file of files){
     status.textContent='Hazırlanıyor · '+(added+failed+1)+' / '+files.length;
     let image;
-    try{image=await prepareKnowledgeImage(file);}
+    try{const photo=await pickedPhoto(file);if(token!==editSession||!editor.open)return;image=photo.key;drafts.set(image,photo.blob);}
     catch{failed++;}
     if(token!==editSession||!editor.open)return;
     if(!image)continue;
@@ -360,10 +381,16 @@ const categorySource = 'procats:study-category:v1';
  $('rpFile').onchange=fileChanged;$('rpCamera').onchange=fileChanged;
  $('rpAdd').onclick=()=>edit(null);
  $('rpCancel').onclick=()=>editor.close();
- form.onsubmit=e=>{e.preventDefault();if(loading)return;
+ form.onsubmit=async e=>{e.preventDefault();if(loading)return;
   const note=$('rpNote').value.trim(),title=$('rpTitle').value.trim();
   if(!title||(!note&&!images.length)){ $('rpImgStatus').textContent='Başlık ve bir not veya fotoğraf ekle.';return;}
+  const token=editSession;
+  busy(true);
   try{
+   for(const key of new Set(images)){
+    if(drafts.has(key))await media.save(key,drafts.get(key));
+    if(token!==editSession||!editor.open)return;
+   }
    const all=store.get(),prior=editing&&all.find(r=>r.id===editing.id);
    if(editing&&(!prior||prior.updatedAt!==editing.updatedAt))throw Error('changed');
    const tags = (prior?.tags || []).filter(tag => !tag.startsWith('c:'));
@@ -377,8 +404,11 @@ const categorySource = 'procats:study-category:v1';
    }
    const card=ProcatsKnowledgeCore.make({...prior,id:prior?.id??(Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000),source,kind:'fact',question:title,answer:note||'📷',image:images[0]||'',category:[subjectsInput.value],tags,origin:prior?.origin||'0',example:prior?.example||''},Date.now(),prior);
    if(!prior&&all.some(r=>r.id===card.id))throw Error('changed');
-   commit(withReviewImages(all,card,images));editor.close();say('Konu kaydedildi.');render();
-  }catch(error){$('rpImgStatus').textContent=error.message==='knowledge-limit'?'Tekrar Planı ve Bilgi Koleksiyonu toplam 8 MB sınırına ulaştı. Not kaydedilmedi. Daha az fotoğrafla yeniden dene.':'Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
+   const next=withReviewImages(all,card,images);commit(next);
+   if(window.PROCATS_DEMO)void media.removeUnused(all,next).catch(()=>{});
+   editor.close();say('Konu kaydedildi.');render();
+  }catch(error){if(token===editSession)$('rpImgStatus').textContent=error.name==='QuotaExceededError'?'Cihazda fotoğraf için yeterli alan yok.':error.message==='knowledge-limit'?'Tekrar Planı ve Bilgi Koleksiyonu toplam 8 MB sınırına ulaştı. Not kaydedilmedi. Daha az fotoğrafla yeniden dene.':'Kayıt tamamlanamadı. Arşiv boyutunu veya diğer cihazdaki değişiklikleri kontrol et.';}
+  finally{if(token===editSession)busy(false);}
  };
  function open(r){
   $('rpProgress').textContent = session.length > 1 ? (session.indexOf(r.id)+1) + ' / ' + session.length : '';
@@ -392,7 +422,7 @@ const categorySource = 'procats:study-category:v1';
  $('rpClose').onclick=()=>reader.close();$('rpExpand').onclick=()=>reader.classList.toggle('focused');
  $('rpEdit').onclick=()=>{reader.close();edit(current);};
  $('rpDelete').onclick=()=>{if(!confirm('Bu konuyu tekrar planından silmek istiyor musun?'))return;
-  try{commit(store.get().filter(r=>r.id!==current.id&&!attachedTo(r,current.id)));reader.close();render();}catch{say('Konu silinemedi.');}};
+  try{const all=store.get(),next=all.filter(r=>r.id!==current.id&&!attachedTo(r,current.id));commit(next);if(window.PROCATS_DEMO)void media.removeUnused(all,next).catch(()=>{});reader.close();render();}catch{say('Konu silinemedi.');}};
  $('rpDone').onclick=()=>{const all=store.get(),prior=all.find(r=>r.id===current.id);
   if(!prior||stage(prior)!==stage(current)||due(prior)>Date.now())return;
   const now=Date.now(),next={...prior,origin:String(stage(prior)+1),example:String(day(now)),updatedAt:Math.max(now,prior.updatedAt+1)};

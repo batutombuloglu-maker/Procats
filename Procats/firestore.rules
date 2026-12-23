@@ -68,6 +68,18 @@ service cloud.firestore {
    allow delete: if extra.matches('review_part_[0-5]') &&
     ((recentOwner(uid) && existsAfter(marker(uid))) || (liveOwner(uid) && shrinkingArchive(uid)));
   }
+  // Private, content-addressed photo chunks. Listing is reserved for
+  // finishing account deletion after the deletion marker has been committed.
+  match /users/{uid}/reviewImages/{chunk} {
+   allow get: if liveOwner(uid);
+   allow list: if recentOwner(uid) && exists(marker(uid)) && request.query.limit <= 8;
+   allow create, update: if liveOwner(uid) && !existsAfter(marker(uid))
+    && chunk.matches('[0-9a-f]{64}_([0-9]|1[0-9]|2[0-2])')
+    && request.resource.data.keys().hasOnly(['bytes'])
+    && request.resource.data.bytes is bytes
+    && request.resource.data.bytes.size() > 0 && request.resource.data.bytes.size() <= 700000;
+   allow delete: if liveOwner(uid) || (recentOwner(uid) && exists(marker(uid)));
+  }
   match /users/{uid}/account/deletion {
    allow get: if owner(uid);
    allow create: if recentOwner(uid) && request.resource.data.keys().hasOnly(['requestedAt']) && request.resource.data.requestedAt == request.time && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/main) && !existsAfter(/databases/$(database)/documents/users/$(uid)/state/lists) && knowledgeGone(uid);

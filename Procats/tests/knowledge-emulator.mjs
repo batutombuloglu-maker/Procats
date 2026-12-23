@@ -38,6 +38,44 @@ try{
  assert.equal((await sdk.getDocFromServer(ref(a.db,'review_part_0',user.uid))).exists(),false);
  await checkLarge(55);
  const main=ref(a.db,'main',user.uid);await pass(sdk.setDoc(main,wrap({yks_v3_days:[],yks_v3_tasks:[]},1)));assert.equal((await sdk.getDoc(main)).data().revision,1);await a.store.stop();await b.store.stop();
+// Exercise the same image adapter as the browser, with isolated in-memory
+ // object storage in place of IndexedDB in the Node emulator runner.
+ const {imageKey,reviewMedia,deleteCloudImages}=await import('../public/review-media.js');
+ const memory=new Map();
+ globalThis.indexedDB={open(){
+  const result={transaction(){
+   const tx={objectStore:()=>({
+    put(value,key){memory.set(String(key),value);},
+    get(key){return {result:memory.get(String(key))};},
+    delete(key){memory.delete(String(key));}
+   })};
+   queueMicrotask(()=>tx.oncomplete());return tx;
+  }};
+  const req={result};queueMicrotask(()=>req.onsuccess());return req;
+ }};
+ const config={uid:user.uid,sdk,db:a.db,auth:{currentUser:user}};
+ const images=reviewMedia(config);
+ const bytes=new Uint8Array(1560000);
+ bytes.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,10,0,0,0,4,0]);
+ bytes[1450067]=61;
+ const blob=new Blob([bytes],{type:'image/png'});
+ const key=await imageKey(blob),file=key.split(':').at(-1)+'_0';
+ const row=C.make({id:4000,source:'procats:study-review:v1',question:'Test',answer:'📷',image:key});
+ const imageDoc=db=>sdk.doc(db,'users',user.uid,'reviewImages',file);
+ await images.save(key,blob);
+ await images.upload([row],[]);
+ memory.clear();
+ const copy=await reviewMedia({...config,db:b.db}).resolve(key);
+ assert.equal(await imageKey(copy),key);checks++;
+ await fail(sdk.getDocFromServer(imageDoc(other)));
+ await fail(sdk.getDocFromServer(imageDoc(guest)));
+ await fail(sdk.setDoc(imageDoc(a.db),{bytes:'not bytes'}));
+ await fail(sdk.getDocsFromServer(sdk.collection(a.db,'users',user.uid,'reviewImages')));
+ const revision=(await sdk.getDocFromServer(ref(a.db,'knowledge',user.uid))).data().revision;
+ await images.removeUnused([row],[],revision);
+ assert.equal((await sdk.getDocFromServer(imageDoc(a.db))).exists(),false);checks++;
+ await images.save(key,blob);await images.upload([row],[]);
+
  const cleanup=names=>{
   const writes=sdk.writeBatch(a.db);
   for(const id of names)writes.delete(ref(a.db,id,user.uid));
@@ -46,5 +84,6 @@ try{
  };
  await fail(cleanup([...ids,'main','lists']));
  await pass(cleanup([...ids,...reviewDocuments,'main','lists']));
+ await deleteCloudImages(sdk,a.db,user.uid);checks++;
  console.log('PASS: '+checks+' knowledge authorization, atomic shard, stale revision, cross-device and deletion checks.');
 }finally{await env.cleanup();}

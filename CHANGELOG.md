@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.2](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.2) · Original photos and touch zoom
+
+Read small handwriting and diagrams without losing detail when you zoom in.
+
+- New JPEG, PNG and WebP uploads retain the original file. Photos sync separately from the note archive.
+- Pinch or scroll to zoom, drag to pan and tap the percentage to return to the starting view.
+- Previously compressed photos keep their existing quality. Add the original file again to recover detail. Original files may include camera metadata.
+
+[Compare with 2.2.1](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.1...v2.2.2)
+
 ## [2.2.1](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.1) · More room for study notes
 
 This update addresses the archive filling up after just a few photo-based reviews.
