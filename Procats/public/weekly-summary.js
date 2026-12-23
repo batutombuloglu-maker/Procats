@@ -1,9 +1,9 @@
 /* Render selected calendar weeks locally without changing records. */
 (() => {
  const labels={
-  tr:{menu:'Özet çıkar · PNG / PDF',title:'Plan özeti',download:'PNG indir',share:'Paylaş',close:'Kapat',loading:'Özet hazırlanıyor…',empty:'Bu klasörde henüz gün yok.',noTasks:'Görev eklenmemiş.',excluded:'Seçim dışında',done:'Tamamlandı',missed:'Yapılmadı',pending:'Bekliyor',days:'gün',tasks:'görev',rating:'Değerlendirme',hint:'Seçtiğin tarihler, görevler, durumları ve /10 değerlendirmeleri.',failed:'Görsel oluşturulamadı. Tekrar dene.',large:'Bu seçim tek bir okunaklı görsel için çok büyük. Daha az gün seçip tekrar dene.',created:'Oluşturulma',footer:'Görevlerin kayıtlı durumu',preview:'Haftalık görev özeti önizlemesi'},
-  en:{menu:'Export summary · PNG / PDF',title:'Plan summary',download:'Download PNG',share:'Share',close:'Close',loading:'Preparing your summary…',empty:'This folder has no days yet.',noTasks:'No tasks added.',excluded:'Outside selection',done:'Completed',missed:'Not done',pending:'Pending',days:'days',tasks:'tasks',rating:'Rating',hint:'Selected dates, tasks, their status and /10 ratings.',failed:'Unable to create the image. Try again.',large:'This selection is too large for one readable image. Select fewer days and try again.',created:'Created',footer:'Recorded task status',preview:'Weekly task summary preview'},
-  de:{menu:'Übersicht exportieren · PNG / PDF',title:'Planübersicht',download:'PNG herunterladen',share:'Teilen',close:'Schließen',loading:'Übersicht wird erstellt…',empty:'Dieser Ordner enthält noch keine Tage.',noTasks:'Keine Aufgaben vorhanden.',excluded:'Nicht ausgewählt',done:'Erledigt',missed:'Nicht erledigt',pending:'Offen',days:'Tage',tasks:'Aufgaben',rating:'Bewertung',hint:'Ausgewählte Tage, Aufgaben, Status und /10-Bewertungen.',failed:'Das Bild konnte nicht erstellt werden. Versuche es erneut.',large:'Die Auswahl ist zu groß für ein lesbares Bild. Wähle weniger Tage.',created:'Erstellt',footer:'Gespeicherter Aufgabenstatus',preview:'Vorschau der Wochenübersicht'}
+  tr:{menu:'Özet çıkar · PNG / PDF',title:'Plan özeti',download:'PNG indir',share:'Paylaş',close:'Kapat',loading:'Özet hazırlanıyor…',empty:'Bu klasörde henüz gün yok.',noTasks:'Görev eklenmemiş.',excluded:'Seçim dışında',done:'Tamamlandı',missed:'Yapılmadı',pending:'Bekliyor',days:'gün',tasks:'görev',rating:'Çalışma süresi',hint:'Seçtiğin tarihler, görevler, durumları ve çalışma süreleri.',failed:'Görsel oluşturulamadı. Tekrar dene.',large:'Bu seçim tek bir okunaklı görsel için çok büyük. Daha az gün seçip tekrar dene.',created:'Oluşturulma',footer:'Görevlerin kayıtlı durumu',preview:'Haftalık görev özeti önizlemesi'},
+  en:{menu:'Export summary · PNG / PDF',title:'Plan summary',download:'Download PNG',share:'Share',close:'Close',loading:'Preparing your summary…',empty:'This folder has no days yet.',noTasks:'No tasks added.',excluded:'Outside selection',done:'Completed',missed:'Not done',pending:'Pending',days:'days',tasks:'tasks',rating:'Study time',hint:'Selected dates, tasks, their status and study time.',failed:'Unable to create the image. Try again.',large:'This selection is too large for one readable image. Select fewer days and try again.',created:'Created',footer:'Recorded task status',preview:'Weekly task summary preview'},
+  de:{menu:'Übersicht exportieren · PNG / PDF',title:'Planübersicht',download:'PNG herunterladen',share:'Teilen',close:'Schließen',loading:'Übersicht wird erstellt…',empty:'Dieser Ordner enthält noch keine Tage.',noTasks:'Keine Aufgaben vorhanden.',excluded:'Nicht ausgewählt',done:'Erledigt',missed:'Nicht erledigt',pending:'Offen',days:'Tage',tasks:'Aufgaben',rating:'Lernzeit',hint:'Ausgewählte Tage, Aufgaben, Status und Lernzeiten.',failed:'Das Bild konnte nicht erstellt werden. Versuche es erneut.',large:'Die Auswahl ist zu groß für ein lesbares Bild. Wähle weniger Tage.',created:'Erstellt',footer:'Gespeicherter Aufgabenstatus',preview:'Vorschau der Wochenübersicht'}
  };
  for(const lang of Object.keys(labels))dict[lang].ctx_summary=labels[lang].menu;
  const words=lang=>globalThis.ProcatsLocale?.messages(labels,lang) || labels[lang]||labels.en;
@@ -85,14 +85,14 @@
      ctx.font=`700 13px ${font}`;const badgeWidth=ctx.measureText(w[status]).width+18;
      round(ctx,x+25,statusY-4,badgeWidth,25,6,color);
      lines(ctx,[w[status]],x+34,statusY,13,'#ffffff',700);
-     const rating=Number(card.task.rating)>0?String(card.task.rating):'—';
-     ctx.textAlign='right';lines(ctx,[rating+' / 10'],x+plan.columnWidth-25,statusY,12,c['text-main'],650);ctx.textAlign='left';
+     const duration=card.task.studyMinutes?ProcatsPlanning.duration(card.task.studyMinutes,document.documentElement.lang):'—';
+     ctx.textAlign='right';lines(ctx,[duration],x+plan.columnWidth-25,statusY,12,c['text-main'],650);ctx.textAlign='left';
      cy+=card.height+12;
     }
    });
    y+=row.height+20;
   }
-  lines(ctx,[w.footer+' · '+w.rating+' / 10'],42,height-36,12,c['text-secondary']);
+  lines(ctx,[w.footer+' · '+w.rating],42,height-36,12,c['text-secondary']);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('failed');
   const dimensions={width:canvas.width,height:canvas.height};canvas.width=1;canvas.height=1;return {blob,...dimensions,plan,commands,logicalWidth:width,logicalHeight:height};
  }

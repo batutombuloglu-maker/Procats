@@ -71,6 +71,8 @@
                     if (key === 'yks_v3_days' && item.date != null && !isExamDate(item.date)) return false;
                     if (key === 'yks_v3_tasks') {
                         if (!isId(item.dayId) || (item.desc != null && typeof item.desc !== 'string')) return false;
+                        if (item.studyMinutes != null && (!isCount(item.studyMinutes) || item.studyMinutes>1440)) return false;
+                        if (item.studyQuestions != null && (!isCount(item.studyQuestions) || item.studyQuestions>100000)) return false;
                         if (item.rating != null && (!isCount(item.rating) || item.rating > 10)) return false;
                         if (item.activityDate != null && !isDateKey(item.activityDate)) return false;
                         if (item.completedDate != null && !isDateKey(item.completedDate)) return false;
@@ -926,10 +928,10 @@
                     renderApp(); 
                 }); 
             }
-            else if(action === 'copy') { const folderToCopy = folders.find(f => f.id === activeFolderId); const newFolderId = createId(); folders.push({ id: newFolderId, name: `${folderToCopy.name} (Kopya)`, expanded: true }); const daysToCopy = days.filter(d => d.folderId === activeFolderId); daysToCopy.forEach(d => { const newDayId = createId(); days.push({ id: newDayId, name: d.name, folderId: newFolderId, completed: d.completed }); const tasksToCopy = tasks.filter(t => t.dayId === d.id); tasksToCopy.forEach(t => { tasks.push({...t, id: createId(), dayId: newDayId, activityDate: null, completedDate: null}); }); }); renderApp(); }
+            else if(action === 'copy') { const folderToCopy = folders.find(f => f.id === activeFolderId); const newFolderId = createId(); folders.push({ id: newFolderId, name: `${folderToCopy.name} (Kopya)`, expanded: true }); const daysToCopy = days.filter(d => d.folderId === activeFolderId); daysToCopy.forEach(d => { const newDayId = createId(); days.push({ id: newDayId, name: d.name, folderId: newFolderId, completed: d.completed }); const tasksToCopy = tasks.filter(t => t.dayId === d.id); tasksToCopy.forEach(t => { tasks.push({...t, studyMinutes:0, studyQuestions:0, id: createId(), dayId: newDayId, activityDate: null, completedDate: null}); }); }); renderApp(); }
         }
         
-        function actionDay(action) { const day = days.find(d=>d.id===activeDayId); if (!day) return; if(action === 'rename') { editingId = day.id; document.getElementById('mDayTitle').value=day.name; openModal('dayModal', day.folderId, true); } else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { days=days.filter(d=>d.id!==activeDayId); tasks=tasks.filter(t=>t.dayId!==activeDayId); renderApp(); }); } else if(action === 'copy') { const newId = createId(); days.push({id:newId, name:`${day.name} (Kopya)`, folderId:day.folderId, completed:day.completed}); tasks.filter(t=>t.dayId===activeDayId).forEach(t=>tasks.push({...t, id:createId(), dayId:newId, activityDate:null, completedDate:null})); renderApp(); } else if(action === 'move') { populateFolderSelect('mMoveFolderSelect', day.folderId); document.getElementById('moveDayModal').classList.add('active'); } }
+        function actionDay(action) { const day = days.find(d=>d.id===activeDayId); if (!day) return; if(action === 'rename') { editingId = day.id; document.getElementById('mDayTitle').value=day.name; openModal('dayModal', day.folderId, true); } else if(action === 'delete') { showCustomConfirm(t('alert_del_day'), () => { days=days.filter(d=>d.id!==activeDayId); tasks=tasks.filter(t=>t.dayId!==activeDayId); renderApp(); }); } else if(action === 'copy') { const newId = createId(); days.push({id:newId, name:`${day.name} (Kopya)`, folderId:day.folderId, completed:day.completed}); tasks.filter(t=>t.dayId===activeDayId).forEach(t=>tasks.push({...t, studyMinutes:0, studyQuestions:0, id:createId(), dayId:newId, activityDate:null, completedDate:null})); renderApp(); } else if(action === 'move') { populateFolderSelect('mMoveFolderSelect', day.folderId); document.getElementById('moveDayModal').classList.add('active'); } }
 
         function openModal(modalId, forcedFolderId = null, isEditing = false) {
             if (!isEditing && ['dayModal', 'taskModal', 'linkModal', 'folderModal'].includes(modalId)) editingId = null;
@@ -948,9 +950,18 @@
         function executeMoveDay() { const fId = document.getElementById('mMoveFolderSelect').value; const folderId = fId ? Number(fId) : null; days = days.map(d=>d.id===activeDayId ? {...d, folderId} : d); closeModal('moveDayModal'); renderApp(); }
         
         // EN: INITIALIZE NEW TASK WITH EXEMPT PROPERTY
-        function saveTask() { if(!days.some(day => day.id === activeDayId)) return; const title=document.getElementById('mTaskTitle').value.trim(); const desc=document.getElementById('mTaskDesc').value.trim(); if(!title) return; const next=editingId?tasks.map(t=>t.id===editingId?{...t,title,desc}:t):[...tasks,{id:createId(),dayId:activeDayId,title,desc:desc||"-",completed:false,missed:false,rating:0,isExempt:false}]; if(!canSaveSection('yks_v3_tasks',next)||!appStorage.setItem('yks_v3_tasks',JSON.stringify(next)))return; tasks=next;editingId=null; closeModal('taskModal'); renderApp(); }
+        function saveTask() { if(!days.some(day => day.id === activeDayId)) return; const title=document.getElementById('mTaskTitle').value.trim(); const desc=document.getElementById('mTaskDesc').value.trim(); if(!title) return; const next=editingId?tasks.map(t=>t.id===editingId?{...t,title,desc}:t):[...tasks,{id:createId(),dayId:activeDayId,title,desc:desc||"-",completed:false,missed:false,isExempt:false}]; if(!canSaveSection('yks_v3_tasks',next)||!appStorage.setItem('yks_v3_tasks',JSON.stringify(next)))return; tasks=next;editingId=null; closeModal('taskModal'); renderApp(); }
 
-        function updateTaskRating(id, value) {const next=tasks.map(t=>t.id===id?{...t,rating:parseInt(value)}:t);if(appStorage.setItem('yks_v3_tasks',JSON.stringify(next)))tasks=next;}
+        // The planner and timeline edit the same task. Keep other fields from the latest synced copy.
+        function saveTaskStudy(previous, studyMinutes, studyQuestions) {
+            const current = tasks.find(t=>t.id===previous.id);
+            if (!current || current.dayId!==previous.dayId || (current.studyMinutes||0)!==(previous.studyMinutes||0) || (current.studyQuestions||0)!==(previous.studyQuestions||0)) return false;
+            const next=tasks.map(t=>t.id===previous.id ? {...t,studyMinutes,studyQuestions}:t);
+            if(!canSaveSection('yks_v3_tasks',next)||!appStorage.setItem('yks_v3_tasks',JSON.stringify(next))) return false;
+            tasks=next;
+            renderTasks();
+            return true;
+        }
 
         function renderTasks() { 
             const grid = document.getElementById('tasksGrid'); const mainTitle = document.getElementById('activeMainTitle'); const subTitle = document.getElementById('activeSubTitle'); const btnAdd = document.getElementById('btnAddTask'); const progressSection = document.getElementById('progressSection');
@@ -969,9 +980,6 @@
                     card.addEventListener('dragend', () => { draggedTaskIndex = null; card.classList.remove('dragging'); }); card.addEventListener('dragover', (e) => e.preventDefault());
                     card.addEventListener('drop', (e) => { e.preventDefault(); const targetIndex = dayTasks.findIndex(t => t.id === task.id); if(e.dataTransfer.getData('type') === 'task' && draggedTaskIndex !== null && draggedTaskIndex !== targetIndex) { const next = ProcatsPlanning.reorder(tasks, activeDayId, dayTasks[draggedTaskIndex].id, task.id); draggedTaskIndex = null; if (canSaveSection('yks_v3_tasks', next) && appStorage.setItem('yks_v3_tasks', JSON.stringify(next))) { tasks = next; renderApp(); } } });
                     
-                    let ratingOptions = '<option value="0">- / 10</option>';
-                    for(let i=1; i<=10; i++) { ratingOptions += `<option value="${i}" ${task.rating === i ? 'selected':''}>${i} / 10</option>`; }
-
                     card.innerHTML = `
                         ${task.isLinkedToNext && task.id !== dayTasks[dayTasks.length - 1].id ? '<div class="block-link-icon"><svg viewBox="0 0 24 24"><path d="M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z"/></svg></div>' : ''}
                         <div class="task-options" data-action-click="handleTaskMenuClick(event, ${task.id})">⋮</div>
@@ -981,7 +989,7 @@
                                     ${escapeHtml(task.title)}
                                     ${task.isExempt ? '<br><span class="exempt-badge">🔥 Heatmap Off</span>' : ''}
                                 </div>
-                                <select class="task-rating" data-action-change="updateTaskRating(${task.id}, this.value)" title="Verim Puanı">${ratingOptions}</select>
+                                <button type="button" class="task-time${task.studyMinutes?' recorded':''}" data-action-click="editTaskStudy(${task.id})" aria-label="${escapeHtml(task.title)} · ${ProcatsPlanning.duration(task.studyMinutes,currentLang)}">${ProcatsPlanning.duration(task.studyMinutes,currentLang)}</button>
                             </div>
                             <div class="task-desc">${escapeHtml(task.desc).replace(/\n/g, '<br>')}</div>
                         </div>

@@ -30,6 +30,8 @@ import './sync-merge.js';
                     if (key === 'yks_v3_days' && item.date != null && !isExamDate(item.date)) return false;
                     if (key === 'yks_v3_tasks') {
                         if (!isId(item.dayId) || (item.desc != null && typeof item.desc !== 'string')) return false;
+                        if (item.studyMinutes != null && (!isCount(item.studyMinutes) || item.studyMinutes>1440)) return false;
+                        if (item.studyQuestions != null && (!isCount(item.studyQuestions) || item.studyQuestions>100000)) return false;
                         if (item.rating != null && (!isCount(item.rating) || item.rating > 10)) return false;
                         if (item.activityDate != null && !isDateKey(item.activityDate)) return false;
                         if (item.completedDate != null && !isDateKey(item.completedDate)) return false;

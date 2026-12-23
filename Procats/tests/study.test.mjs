@@ -53,3 +53,49 @@ test('study records preserve unrelated cards and reject stale edits',()=>{
  conflict=false;assert.throws(()=>db.put('ink',{data:'x'.repeat(12001)}));
  db.remove(db.all('topic')[0]);assert.deepEqual(data,[card]);
 });
+
+import {isMistake,marker} from '../public/study/mistakes.js';
+import {due,reminders} from '../public/review-plan.js';
+import '../public/planning-core.js';
+test('mistakes have independent milestones even with an old manual date or an adaptive review',()=>{
+ const start=+new Date(2026,11,1,18);
+ const r={createdAt:start,work:marker,origin:'0',review:{dueAt:start,interval:55}};
+ assert.ok(isMistake(r));assert.ok(isMistake({work:'İşlem hatası'}));assert.ok(!isMistake({work:''}));
+ for(const [i,n] of [3,7,14,30,60,90,120].entries()){
+  r.origin=String(i);
+  assert.equal(due(r),+new Date(2026,11,1+n));
+  r.example=String(due(r));
+ }
+ assert.deepEqual(reminders([r],'demo',+new Date(2027,5,1)),[]);
+});
+test('a late mistake never repeats on the same date',()=>{
+ const r={createdAt:+new Date(2026,10,1),work:marker,origin:'1',example:String(+new Date(2026,11,3,13))};
+ assert.equal(due(r),+new Date(2026,11,4));
+});
+test('daily task entries preserve order and only count recorded time once',()=>{
+ const days=[{id:1,date:'2026-11-30'},{id:2,date:'2026-12-01'}];
+ const work=[{id:1,dayId:1,studyMinutes:75,studyQuestions:35},{id:2,dayId:2},{id:3,dayId:1,studyMinutes:45,studyQuestions:15}];
+ const P=globalThis.ProcatsPlanning,entries=P.dayEntries(days,P.reorder(work,1,3,1)).filter(x=>x.date===days[0].date);
+ assert.deepEqual(entries.map(x=>x.task.id),[3,1]);assert.equal(entries.reduce((sum,x)=>sum+x.minutes,0),120);
+ assert.equal(entries.reduce((sum,x)=>sum+x.questions,0),50);assert.equal(P.duration(75),'1 sa 15 dk');
+ assert.equal(P.dayEntries(days,work.slice(1))[0].minutes,0);
+});
+
+import '../public/sync-merge.js';
+import '../public/calendar-core.js';
+test('task completion on one device and study data on another merge into one task',()=>{
+ const task={dayId:100,id:24,title:'Test',completed:false,missed:false};
+ const data=t=>({yks_v3_tasks:[t]});
+ const a={...task,studyMinutes:105,studyQuestions:36};
+ const b={...task,completed:true,completedDate:'2026-12-15',activityDate:'2026-12-15'};
+ const merged=ProcatsMerge.mergeDocuments(data(task),data(a),data(b));
+ assert.deepEqual(merged.conflicts,[]);
+ const [item]=merged.data.yks_v3_tasks;
+ assert.equal(item.studyMinutes,105);assert.equal(item.studyQuestions,36);assert.equal(item.completed,true);
+});
+test('pasting a plan resets recorded work without modifying the source task',()=>{
+ const task={dayId:100,id:24,title:'Test',studyMinutes:105,studyQuestions:36};
+ const days=[{id:100,date:'2026-12-14'}];
+ const result=ProcatsPlanning.paste(days,[task],[task],'2026-12-15',()=>99);
+ assert.deepEqual(result.tasks.map(t=>[t.studyMinutes,t.studyQuestions]),[[105,36],[0,0]]);
+});

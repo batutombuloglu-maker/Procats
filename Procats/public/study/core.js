@@ -21,7 +21,7 @@ export const syllabus={
 'Diğer':'Genel'};
 export const subjects=Object.keys(syllabus);
 export const fold=s=>String(s??'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').trim();
-export const reasons=['Bilgi eksikliği','Dikkatsizlik','İşlem hatası','Süre eksikliği','Yorum hatası'];
+
 export const grades=['Unuttum','Zorlandım','Hatırladım','Çok kolaydı'];
 export function intervals(review){
  const i=review.interval||0;

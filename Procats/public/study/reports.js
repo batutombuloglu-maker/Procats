@@ -1,5 +1,6 @@
+import {isMistake} from './mistakes.js';
 import {tr} from './locale.js';
-import {subjects,week,dateKey,timeSlices,average,reasons} from './core.js';
+import {subjects,week,dateKey,timeSlices,average} from './core.js';
 import {el,box,row,split,stack,small,title,btn,field,input,select,dialog,save,check,card,toast,download} from './ui.js';
 const fmt=n=>n==null?'—':Number(n.toFixed(2)).toLocaleString('tr-TR');
 const min=ms=>Math.round(ms/60000);
@@ -72,15 +73,56 @@ export function setupReports(db,review,refresh){
    const data={subject:sub.value,topic:topic.value.trim(),start:a,end:a+n*60000,date:day.value,questions:sub.value==='Mola'?0:q};
    if(old){check(timeSlices(a,data.end).length===1,'Gece yarısını geçen çalışmayı ayrı kaydet.');db.put('session',data,old)}
    else log(data);
-   date=day.value;refresh();
+   date=day.value;ProcatsCalendar.select(date);refresh();
   });
  }
+ const entries=()=>ProcatsPlanning.dayEntries(days,tasks);
+ const duration=n=>ProcatsPlanning.duration(n,document.documentElement.lang);
+ function editTask(task){
+  const d=dialog(tr('Çalışma kaydı'));
+  const minutes=task.studyMinutes||0;
+  const number=(label,value,max)=>{
+   const n=input(tr(label),value||'','number');n.max=max;n.min=0;n.step=1;n.inputMode='numeric';n.placeholder='0';
+   return n;
+  };
+  const hours=number('Saat',Math.floor(minutes/60),24),mins=number('Dakika',minutes%60,1440),qs=number('Soru sayısı',task.studyQuestions,100000);
+  const totalTime=small('');
+  const show=()=>{const t=+hours.value*60+ +mins.value;totalTime.textContent=t>0&&t<=1440?(t>=60?duration(t)+' · '+t+' dk':duration(t)):'0 dk'};
+  hours.oninput=mins.oninput=show;show();
+  const quick=row(...[15,30,45,60,90].map(n=>btn(duration(n),()=>{hours.value=Math.floor(n/60);mins.value=n%60;show()})));
+  quick.classList.add('sx-quick');
+  d.body.append(title(task.title),box('sx-duration',field(tr('Saat'),hours),field(tr('Dakika'),mins)),quick,totalTime,field(tr('Soru sayısı'),qs));
+  save(d,()=>{
+   const time=+hours.value*60+ +mins.value;
+   check([hours,mins,qs].every(n=>n.validity.valid&&Number.isInteger(+n.value))&&time<=1440,'Süre en fazla 24 saat olabilir. Negatif veya kesirli sayı girme.');
+   check(saveTaskStudy(task,time,+qs.value),'Görev değişti veya kaydedilemedi. Tekrar açıp dene.');
+   refresh();
+  });
+ }
+ window.ProcatsStudyTask=editTask;
+ function taskList(items){
+  const heading=split(title(tr('Görevler')+' · '+items.length),btn(tr('Görevleri aç'),()=>{switchView('tasks');ProcatsCalendar.select(date)}));
+  const block=box('sx-block sx-task-list',heading);
+  if(!items.length)block.append(small(tr('Bu gün için görev yok.')));
+  items.forEach(({task,minutes,questions},i)=>{
+   const line=btn('',()=>editTask(task),'sx-task-line');
+   const badge=el('span','sx-order',task.completed?'✓':String(i+1).padStart(2,'0'));
+   const status=task.completed?'Tamamlandı':task.missed?'Yapılmadı':'Başlanmadı';
+   line.classList.toggle('sx-complete',task.completed);
+   line.append(badge,stack(el('strong','',task.title),small([task.completed||task.missed?tr(status):'',questions?questions+' soru':''].filter(Boolean).join(' · ')||tr('Soru sayısı')+' · 0')),el('span','sx-time',duration(minutes)));
+   block.append(line);
+  });
+  return block;
+ }
  function timeline(body){
-  const day=input(tr('Tarih'),date,'date');day.onchange=()=>{if(day.value){date=day.value;refresh()}};
+  date=ProcatsCalendar.selected||date;
+  const assigned=entries().filter(x=>x.date===date);
+  const day=input(tr('Tarih'),date,'date');day.onchange=()=>{if(day.value&&ProcatsCalendarCore.parse(day.value)){date=day.value;ProcatsCalendar.select(date);refresh()}};
   const data=db.all('session').filter(x=>x.date===date).sort((a,b)=>a.start-b.start);
   const work=data.filter(x=>x.subject!=='Mola');
-  body.append(split(day,btn(tr('＋ Çalışma ekle'),()=>editSession(),'sx-primary')),box('sx-grid',stat(tr('Çalışma'),min(total(work,x=>x.end-x.start))+' dk'),stat(tr('Çözülen soru'),total(work,x=>x.questions)),stat(tr('Mola'),min(total(data.filter(x=>x.subject==='Mola'),x=>x.end-x.start))+' dk')));
-  const list=box('sx-block',split(title(tr('Günün akışı')),btn(tr('Sayacı aç'),()=>switchView('timers'))));
+  body.append(split(day,btn(tr('＋ Çalışma ekle'),()=>editSession(),'sx-primary')),box('sx-grid',stat(tr('Çalışma'),(min(total(work,x=>x.end-x.start))+total(assigned,x=>x.minutes))+' dk'),stat(tr('Çözülen soru'),total(work,x=>x.questions)+total(assigned,x=>x.questions)),stat(tr('Mola'),min(total(data.filter(x=>x.subject==='Mola'),x=>x.end-x.start))+' dk')));
+  body.append(taskList(assigned));
+  const list=box('sx-block',split(title(tr('Görevden bağımsız kayıtlar')),btn(tr('Sayacı aç'),()=>switchView('timers'))));
   data.forEach(x=>{
    const b=btn('',()=>editSession(x),'sx-line');b.append(el('strong','',hhmm(x.start)),stack(el('strong','',x.subject),small(x.topic||hhmm(x.end))),small(min(x.end-x.start)+' dk'+(x.questions?' · '+x.questions+' soru':'')));
    list.append(b);
@@ -120,18 +162,20 @@ export function setupReports(db,review,refresh){
     body.append(block);
    }
   }
-  const wrong=review.rows().filter(r=>r.work&&reasons.includes(r.work));
-  const block=box('sx-block',title('Yanlış defteri · tüm dersler'));
-  const counts=new Map();for(const r of wrong){const n=r.category[0]+' · '+r.question;counts.set(n,(counts.get(n)||0)+1)}
-  for(const [name,n] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,8))block.append(meter(name,n,wrong.length,' yanlış'));
-  if(wrong.length)block.append(small(reasons.map(name=>[name,wrong.filter(r=>r.work===name).length]).filter(a=>a[1]).map(a=>a.join(' · ')).join('   /   ')));
-  else block.append(small('Yanlış eklediğinde konu ve neden dağılımı burada görünecek.'));
-  const measured=db.all('session').filter(x=>x.questions>0);
-  block.append(small('Soru başına süre · '+(measured.length?fmt(total(measured,x=>x.end-x.start)/1000/total(measured,x=>x.questions))+' sn · soru sayısı girilen çalışmalar':'Zaman çizelgesinden soru sayısı ekle.')));
+  const wrong=review.rows().filter(isMistake);
+  const block=box('sx-block',title('Yanlış defteri · ders dağılımı'));
+  const counts=new Map();
+  for(const r of wrong){const name=r.category[0];counts.set(name,(counts.get(name)||0)+1)}
+  for(const [name,n] of [...counts].sort((a,b)=>b[1]-a[1]))block.append(meter(name,n,wrong.length,' yanlış'));
+  if(!wrong.length)block.append(small('Yanlış eklediğinde ders dağılımı burada görünecek.'));
+  const measured=[...db.all('session').filter(x=>x.subject!=='Mola').map(x=>({ms:x.end-x.start,questions:x.questions})),...entries().map(x=>({ms:x.minutes*60000,questions:x.questions}))].filter(x=>x.questions>0&&x.ms>0);
+  block.append(small('Soru başına süre · '+(measured.length?fmt(total(measured,x=>x.ms)/1000/total(measured,x=>x.questions))+' sn · süre ve soru sayısı girilen çalışmalar':'Süre ve soru sayısı ekle.')));
   body.append(block);
  }
  function weekly(body){
-  const dates=week(offset),prev=week(offset-1),work=db.all('session').filter(s=>s.subject!=='Mola'),duration=ds=>min(total(work.filter(s=>ds.includes(s.date)),s=>s.end-s.start));
+  const dates=week(offset),prev=week(offset-1);
+  const work=[...db.all('session').filter(s=>s.subject!=='Mola').map(x=>({...x,ms:x.end-x.start})),...entries().map(x=>({...x,ms:x.minutes*60000}))];
+  const duration=ds=>min(total(work.filter(s=>ds.includes(s.date)),s=>s.ms));
   const ids=new Set(days.filter(d=>dates.includes(d.date)).map(d=>d.id)),assigned=tasks.filter(t=>ids.has(t.dayId)&&!t.isExempt);
   const delta=duration(dates)-duration(prev),tyt=examRecords.filter(x=>x.type==='tyt'&&dates.includes(x.date));
   const next=btn('Sonraki ›',()=>{offset++;refresh()});next.disabled=offset>=0;
@@ -145,5 +189,5 @@ export function setupReports(db,review,refresh){
   dates.forEach((d,i)=>block.append(meter(new Date(d+'T12:00').toLocaleDateString('tr-TR',{weekday:'long'}),series[i],Math.max(...series),' dk')));
   body.append(block,btn(tr('Raporu indir'),()=>download('Procats-'+dates[0]+'.csv','\ufeff'+[...stats,...dates.map((d,i)=>[d,series[i]])].map(x=>x.join(';')).join('\r\n'),'text/csv')));
  }
- return {update,draw:(page,body)=>[timeline,analyses,weekly][page-3](body),time(s,t){switchView('timers');if(!running)track(s,t)},showDay(d,fn){date=d;fn()}};
+ return {update,draw:(page,body)=>[timeline,analyses,weekly][page-2](body)};
 }

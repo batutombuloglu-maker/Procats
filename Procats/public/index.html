@@ -402,8 +402,8 @@
         #syncStatus{position:fixed;bottom:8px;right:16px;z-index:60;max-width:calc(100vw - 88px);border:0;border-radius:8px;background:var(--bg-card);color:var(--text-secondary);font-size:12px;padding:5px 9px;cursor:pointer}
         #syncModal .modal-actions{flex-wrap:wrap}#syncModal p{line-height:1.6;margin:14px 0}#syncModal button{font-size:14px}#syncAccount{overflow-wrap:anywhere}
     </style>
-<link rel="stylesheet" href="/mobile.css?v=2.2.4">
-<link rel="stylesheet" href="/account.css?v=2.2.4"><link rel="stylesheet" href="/weekly-summary.css?v=2.2.4">
+<link rel="stylesheet" href="/mobile.css?v=2.2.5">
+<link rel="stylesheet" href="/account.css?v=2.2.5"><link rel="stylesheet" href="/weekly-summary.css?v=2.2.5">
 <link rel="stylesheet" href="/experience.css">
 <link rel="stylesheet" href="/release.css">
 <link rel="stylesheet" href="/upgrade.css">
@@ -572,9 +572,9 @@
   </form>
  </dialog>
 
- <dialog id="rpEditor" aria-labelledby="rpEditHeading"><form id="rpForm"><h2 id="rpEditHeading">Konu ekle</h2><label>Ders<select id="rpSubject"></select></label><label>Kategori<select id="rpCategory"></select></label><label>Konu başlığı<input id="rpTitle" required maxlength="160" placeholder="Örn. Elektrik alanı"></label><label>Hatırlamak istediğin bilgi<textarea id="rpNote" rows="7" maxlength="12000" placeholder="Notunu yaz veya yapıştır…"></textarea></label><label id="sxWrong">Yanlış nedeni<select id="sxReason"><option value="">Normal tekrar</option></select></label>
+ <dialog id="rpEditor" aria-labelledby="rpEditHeading"><form id="rpForm"><h2 id="rpEditHeading">Konu ekle</h2><label>Ders<select id="rpSubject"></select></label><label>Kategori<select id="rpCategory"></select></label><label>Konu başlığı<input id="rpTitle" required maxlength="160" placeholder="Örn. Elektrik alanı"></label><label>Hatırlamak istediğin bilgi<textarea id="rpNote" rows="7" maxlength="12000" placeholder="Notunu yaz veya yapıştır…"></textarea></label><small id="sxSchedule" hidden>İlk tekrar 3 gün sonra. Ardından 7, 14 ve 30. günlerde, sonrasında her 30 günde bir.</small>
 <label id="sxSolutionBox" hidden>Doğru çözüm<textarea id="sxSolution" maxlength="12000" rows="3"></textarea></label>
-<label id="sxDateBox" hidden>Tekrar çözme tarihi<input type="date" id="sxDate"></label><div class="rp-tools">
+<div class="rp-tools">
   <label><span aria-hidden="true">＋</span> Fotoğraf ekle<input id="rpFile" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
   <label class="rp-camera">Fotoğraf çek<input id="rpCamera" type="file" capture="environment" accept="image/*"></label>
  </div>

@@ -1,5 +1,15 @@
 # Procats release history
 
+## [2.2.5](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.5) · A separate mistake journal and shared timeline
+
+Log time and question counts once, from either Tasks or Timeline.
+
+- Timeline follows the selected day and task order. The weekly report combines task records with standalone sessions.
+- The mistake journal groups questions by subject and runs its own schedule on days 3, 7, 14 and 30, then every 30 days.
+- Study Hub opens on the mistake journal. The Topics tab has been removed.
+
+[Compare with 2.2.4](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.4...v2.2.5)
+
 ## [2.2.4](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.4) · Study Hub and linked notes
 
 Bring notes, practice questions and study history together in one workspace.

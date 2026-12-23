@@ -99,7 +99,7 @@
 
  renderDays=function(){renderToolbar();};
  const oldTasks=renderTasks;renderTasks=function(){oldTasks();const day=active();if(day?.date){$('activeMainTitle').textContent=C.format(day.date,currentLang,{weekday:'long',day:'numeric',month:'long'});$('activeSubTitle').textContent=day.date.slice(0,4);}};
- const originalRemote=window.procatsApplyRemote;window.procatsApplyRemote=function(previous,data){const activeDate=active()?.date;originalRemote(previous,data);days=C.normalize(days,C.dateKey(new Date()));const current=days.find(d=>d.date===activeDate);if(current)activeDayId=current.id;renderToolbar();renderTasks();if(modal.classList.contains('active'))renderModal();};
+ const originalRemote=window.procatsApplyRemote;window.procatsApplyRemote=function(previous,data){const activeDate=active()?.date;originalRemote(previous,data);days=C.normalize(days,C.dateKey(new Date()));const current=days.find(d=>d.date===activeDate);if(current)activeDayId=current.id;renderToolbar();renderTasks();if(modal.classList.contains('active'))renderModal();window.ProcatsStudy?.refresh()};
  for(const lang of Object.keys(copy))dict[lang].progress_text=copy[lang].progress;
  window.ProcatsCalendar={open,close,select,format:key=>C.format(key,currentLang),get selected(){return selected;},refresh:renderToolbar};
  select(selected,{persist:false});

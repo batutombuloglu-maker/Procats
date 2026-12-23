@@ -1,5 +1,13 @@
 // Only UI strings go through this helper. User text and stored subject keys remain unchanged.
 const labels={
+'Tüm dersler':['All subjects','Alle Fächer'],'Tekrar zamanı':['Due now','Jetzt fällig'],
+'Bugün bekleyen yanlış yok.':['Nothing due today.','Heute ist nichts fällig.'],
+'Tekrar çözmek istediğin soruyu fotoğraf veya not olarak ekle.':['Add a question as a photo or note.','Füge eine Aufgabe als Foto oder Notiz hinzu.'],
+'3, 7, 14 ve 30. günlerde, ardından her 30 günde bir.':['On days 3, 7, 14 and 30, then every 30 days.','Am 3., 7., 14. und 30. Tag, dann alle 30 Tage.'],
+'Görevler':['Tasks','Aufgaben'],'Görevleri aç':['Open tasks','Aufgaben öffnen'],'Saat':['Hours','Stunden'],'Çalışma kaydı':['Study log','Lerneintrag'],
+'Bu gün için görev yok.':['No tasks for this day.','Keine Aufgaben an diesem Tag.'],
+'Başlanmadı':['Pending','Ausstehend'],'Tamamlandı':['Completed','Erledigt'],'Yapılmadı':['Not done','Nicht erledigt'],
+'Görevden bağımsız kayıtlar':['Separate sessions','Einzelne Lerneinheiten'],
 'Çalışma Merkezi':['Study hub','Lernbereich'],'Tümünde ara':['Search all','Alles durchsuchen'],
 'Konular':['Topics','Themen'],'Yanlış defteri':['Mistakes','Fehlerheft'],'Formüller':['Formulas','Formeln'],
 'Zaman çizelgesi':['Timeline','Zeitachse'],'Analiz':['Analysis','Analyse'],'Haftalık rapor':['Weekly report','Wochenbericht'],

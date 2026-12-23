@@ -6,13 +6,13 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.4
+## What's new in 2.2.5
 
-Bring notes, practice questions and study history together in one workspace.
+Log time and question counts once, from either Tasks or Timeline.
 
-- Open Study Hub for topic outlines, a mistake journal, formulas, exam comparisons and weekly CSV reports.
-- Link notes with double brackets, follow backlinks and preview equations. Search across the workspace with Ctrl+K.
-- Annotate or mask parts of a review photo while keeping the original. Optional adaptive reviews let you rate recall.
+- Timeline follows the selected day and task order. The weekly report combines task records with standalone sessions.
+- The mistake journal groups questions by subject and runs its own schedule on days 3, 7, 14 and 30, then every 30 days.
+- Study Hub opens on the mistake journal. The Topics tab has been removed.
 
 ## A study day in Procats
 
