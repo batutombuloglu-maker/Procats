@@ -1,5 +1,14 @@
 # Procats release history
 
+## [2.2.3](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.3) · Analog exam clock for OLED displays
+
+Exam OLED keeps the familiar analog dial on a black background.
+
+- Controls fade after five seconds. Tap or click to bring them back.
+- The dial dims and slowly changes position and size during a session. Supported devices can keep the screen awake while timing.
+
+[Compare with 2.2.2](https://github.com/batutombuloglu-maker/Procats/compare/v2.2.2...v2.2.3)
+
 ## [2.2.2](https://github.com/batutombuloglu-maker/Procats/releases/tag/v2.2.2) · Original photos and touch zoom
 
 Read small handwriting and diagrams without losing detail when you zoom in.

@@ -25,5 +25,11 @@
   const angle = 2 * Math.PI * (now % 120000) / 120000;
   return [12 * Math.sin(angle), 8 * Math.sin(2 * angle)];
  }
- globalThis.ProcatsTimerViewCore={model,point,sector,digits,shift};
+ // Independent periods keep the rim and markings from retracing a short loop.
+ function examDrift(ms,reduced=false){
+  const seconds = reduced ? Math.floor(ms/30000)*30 : ms/1000;
+  const wave=period=>Math.sin(2*Math.PI*(seconds%period)/period);
+  return {x:wave(157)*2.5,y:wave(193)*2.5,scale:0.985+0.015*wave(239)};
+ }
+ globalThis.ProcatsTimerViewCore={model,point,sector,digits,shift,examDrift};
 })();

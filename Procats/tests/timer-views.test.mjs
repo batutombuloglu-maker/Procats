@@ -24,3 +24,20 @@ test('countdown pause, resume and display switches keep alarm timing and saved d
  ctx.pauseTimer();assert.equal(saved.remainingTime,5370);assert.equal(saved.duration,5400);now+=10000;ctx.startTimer();assert.equal(scheduled.at(-1),5411000);ctx.resetTimer();assert.equal(saved.duration,0);assert.equal(saved.remainingTime,0);
  assert.equal(validateSnapshot({procats_timer:{isRunning:true,endTime:end,remainingTime:5400,duration:5400}}),true);
 });
+
+test('Exam OLED keeps the entire dial within a 94% viewport and moves at low speed',()=>{
+ const values=new Set(),scales=new Set();
+ let last=C.examDrift(0);
+ for(let t=1000;t<=4*3600000;t+=1000){
+  const p=C.examDrift(t);
+  assert.ok(p.scale>=0.97&&p.scale<=1);
+  for(const axis of ['x','y']){
+   assert.ok((Math.abs(p[axis])+p.scale*50)*.94<50);
+   assert.ok(Math.abs(last[axis]-p[axis])<.11);
+  }
+  values.add(Math.round(p.x));scales.add(p.scale.toFixed(2));last=p;
+ }
+ assert.ok(values.size>4 && scales.size>=3);
+ assert.deepEqual(C.examDrift(1000,true),C.examDrift(29999,true));
+ assert.notDeepEqual(C.examDrift(1000,true),C.examDrift(30000,true));
+});

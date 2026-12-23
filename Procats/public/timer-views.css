@@ -64,3 +64,72 @@ body.timer-exam-full>.obsidian-nav,body.timer-exam-full .mobile-nav,body.timer-e
 #view-timers.timer-exam-expanded .timer-face-remaining{font-size:clamp(18px,3vh,28px)}#view-timers.timer-exam-expanded .timer-face-end{font-size:13px}
 #view-timers.timer-exam-expanded .timer-full-exit{display:block;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;background:color-mix(in srgb,var(--bg-main) 90%,transparent);opacity:.65}#view-timers.timer-exam-expanded .timer-full-exit:hover,#view-timers.timer-exam-expanded .timer-full-exit:focus-visible{opacity:1}
 @media(max-width:760px){.timer-view-toolbar{flex-wrap:wrap}.timer-fullscreen{min-height:38px;padding:8px 10px}.timer-exam-expanded .timer-full-exit{font-size:10px}#view-timers.timer-exam-expanded .timer-clock-svg{width:min(94vw,74dvh)!important}}
+/* Four faces share the same switcher, even on compact phones. */
+@media(max-width:600px){
+ #view-timers .timer-view-toolbar{max-width:100%;gap:6px;justify-content:center}
+ #view-timers .timer-view-tabs{max-width:100%;gap:2px;padding:4px}
+ #view-timers .timer-view-tab{padding:6px clamp(4px,1.65vw,10px);font-size:clamp(11px,3.12vw,13px);overflow-wrap:normal;line-height:1.2}
+ #view-timers.timer-oled-active .timer-view-toolbar{flex-direction:column;gap:4px;top:max(6px,env(safe-area-inset-top))}
+ #view-timers.timer-oled-active .timer-view-back{min-height:34px;padding:6px 10px}
+ #view-timers.timer-oled-active .timer-oled-tip{top:calc(max(6px,env(safe-area-inset-top)) + 88px);margin:4px 0}
+}
+@media(max-height:720px) and (max-width:600px){
+ #view-timers[data-timer-view="oled"] .timer-oled-tip{display:none}
+ #view-timers[data-timer-view="oled"]:not(.timer-controls-asleep) .timer-new-face{width:min(70vw,max(120px,100dvh - 320px))}
+}
+
+/* Keep the existing analog SVG and palette. Only dim the dial, never change
+   the device brightness. The black stage stays within the display safe area. */
+#view-timers.timer-oled-active[data-timer-view="exam-oled"]{
+ --dial-ink:#b7c3d5;
+ width:100%;height:100dvh;box-sizing:border-box;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+ gap:14px!important;overflow-y:auto!important;justify-content:flex-start!important;overscroll-behavior:contain;
+}
+#view-timers[data-timer-view="exam-oled"] :is(.timer-view-toolbar,.timer-duration-controls,.timer-controls){
+ position:static;flex:none;justify-content:center;max-width:100%;margin:0;
+}
+#view-timers[data-timer-view="exam-oled"] .timer-view-toolbar{width:100%}
+#view-timers[data-timer-view="exam-oled"] .timer-new-face{
+ display:flex;flex:1 0 205px;min-height:0;width:100%;margin:0;
+}
+#view-timers[data-timer-view="exam-oled"] .timer-exam-face{width:100%;gap:6px;justify-content:center;container-type:size}
+#view-timers[data-timer-view="exam-oled"] .timer-clock-svg{
+ flex:none;width:min(94cqw,calc(94cqh - 98px),620px);height:auto;aspect-ratio:1;
+ filter:none;opacity:.89;transition:transform 1s linear,opacity .65s,width .4s ease;
+}
+#view-timers[data-timer-view="exam-oled"] .timer-face-stats{gap:3px;padding-top:10px}
+#view-timers[data-timer-view="exam-oled"] .timer-face-remaining{color:var(--dial-ink);font-size:clamp(16px,2.5vh,21px)}
+#view-timers[data-timer-view="exam-oled"] .timer-face-end{color:#9aa5b4}
+#view-timers[data-timer-view="exam-oled"] .timer-face-hint{color:#8e99a9;text-wrap:balance}
+#view-timers[data-timer-view="exam-oled"] #btnTimerStart{background:#263749!important;color:#dceaff!important;border-color:#364d64}
+#view-timers[data-timer-view="exam-oled"] :is(.timer-controls,.timer-duration-controls){width:min(390px,100%)}
+#view-timers[data-timer-view="exam-oled"] :is(.timer-controls,.timer-presets){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(390px,100%)}
+#view-timers[data-timer-view="exam-oled"] .timer-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+#view-timers[data-timer-view="exam-oled"] :is(.timer-controls button,.preset-btn){padding:10px 3px;min-height:42px}
+#view-timers[data-timer-view="exam-oled"] .custom-timer-box input{font-size:16px}
+#view-timers[data-timer-view="exam-oled"] .custom-timer-box{justify-content:center}
+#view-timers[data-timer-view="exam-oled"].timer-controls-asleep :is(.timer-view-toolbar,.timer-duration-controls,.timer-controls,.timer-face-stats,.timer-face-hint){display:none!important}
+#view-timers[data-timer-view="exam-oled"].timer-controls-asleep .timer-new-face{flex-basis:0}
+#view-timers[data-timer-view="exam-oled"].timer-controls-asleep .timer-clock-svg{width:min(94cqw,94cqh);opacity:.66}
+#view-timers[data-timer-view="exam-oled"].timer-controls-asleep{cursor:none}
+@media(max-height:660px){
+ #view-timers.timer-oled-active[data-timer-view="exam-oled"]{gap:8px!important}
+}
+@media(max-height:510px) and (min-width:600px){
+ #view-timers.timer-oled-active[data-timer-view="exam-oled"]:not(.timer-controls-asleep){
+  display:grid;grid-template-columns:1fr minmax(270px,43%);grid-template-rows:auto 1fr auto auto 1fr;
+  justify-items:center;
+ }
+ #view-timers[data-timer-view="exam-oled"] .timer-view-toolbar{grid-area:1/1/2/3;flex-direction:row}
+ #view-timers[data-timer-view="exam-oled"] .timer-new-face{grid-area:2/1/6/2;height:100%;min-height:182px}
+ #view-timers[data-timer-view="exam-oled"] .timer-duration-controls{grid-area:3/2}
+ #view-timers[data-timer-view="exam-oled"] .timer-controls{grid-area:4/2}
+ #view-timers[data-timer-view="exam-oled"] .timer-clock-svg{width:min(94cqw,calc(94cqh - 68px))}
+ #view-timers[data-timer-view="exam-oled"] .timer-face-hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #view-timers[data-timer-view="exam-oled"] .timer-clock-svg{transition:none}
+}
+
+#view-timers[data-timer-view="exam-oled"]:focus{outline:none}

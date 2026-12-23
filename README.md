@@ -6,13 +6,12 @@
 
 ![Procats study desk with a countdown, stopwatch and activity heatmap](docs/images/study-desk.jpg)
 
-## What's new in 2.2.2
+## What's new in 2.2.3
 
-Read small handwriting and diagrams without losing detail when you zoom in.
+Exam OLED keeps the familiar analog dial on a black background.
 
-- New JPEG, PNG and WebP uploads retain the original file. Photos sync separately from the note archive.
-- Pinch or scroll to zoom, drag to pan and tap the percentage to return to the starting view.
-- Previously compressed photos keep their existing quality. Add the original file again to recover detail. Original files may include camera metadata.
+- Controls fade after five seconds. Tap or click to bring them back.
+- The dial dims and slowly changes position and size during a session. Supported devices can keep the screen awake while timing.
 
 ## A study day in Procats
 

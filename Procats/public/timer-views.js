@@ -1,15 +1,18 @@
-/* Optional timer faces. All three views use the same countdown and alarm. */
+/* Optional timer faces. All views use the same countdown and alarm. */
 (()=>{'use strict';
  const root=document.getElementById('view-timers'),classic=document.getElementById('timerDisplay'),C=ProcatsTimerViewCore;
  root.tabIndex=-1;
  const words={
-  tr:{classic:'Klasik',exam:'Sınav saati',oled:'OLED',views:'Sayaç görünümü',remaining:'Kalan süre',end:'Bitiş',estimate:'Başlatırsan bitiş',clock:'Sınav saati',hint:'Mavi alan bitiş saatine kadar kalan zamanı gösterir.',tap:'Kontroller için dokun',exit:'Geri dön',idle:'Süre seç ve başlat',paused:'Hazır / duraklatıldı',running:'Geri sayım sürüyor',complete:'Süre tamamlandı',oledHelp:'Siyah zemin · düşük parlaklık · yavaş yer değiştirme'},
-  en:{classic:'Classic',exam:'Exam clock',oled:'OLED',views:'Timer view',remaining:'Time left',end:'Ends',estimate:'If started now',clock:'Exam clock',hint:'Blue shows the time remaining until the finish.',tap:'Tap for controls',exit:'Go back',idle:'Choose a duration and start',paused:'Ready / paused',running:'Countdown running',complete:'Time is up',oledHelp:'Black background · dim display · gentle movement'},
-  de:{classic:'Klassisch',exam:'Prüfungsuhr',oled:'OLED',views:'Timeransicht',remaining:'Verbleibend',end:'Ende',estimate:'Bei Start jetzt',clock:'Prüfungsuhr',hint:'Blau zeigt die Zeit bis zum Ende.',tap:'Für Steuerung tippen',exit:'Zurück',idle:'Dauer wählen und starten',paused:'Bereit / pausiert',running:'Countdown läuft',complete:'Zeit abgelaufen',oledHelp:'Schwarzer Hintergrund · gedimmt · sanfte Bewegung'}
+  tr:{'exam-oled':'Sınav OLED',examTip:'Kontroller 5 saniye sonra gizlenir. Göstermek için dokun.',classic:'Klasik',exam:'Sınav saati',oled:'OLED',views:'Sayaç görünümü',remaining:'Kalan süre',end:'Bitiş',estimate:'Başlatırsan bitiş',clock:'Sınav saati',hint:'Mavi alan bitiş saatine kadar kalan zamanı gösterir.',tap:'Kontroller için dokun',exit:'Geri dön',idle:'Süre seç ve başlat',paused:'Hazır / duraklatıldı',running:'Geri sayım sürüyor',complete:'Süre tamamlandı',oledHelp:'Siyah zemin · düşük parlaklık · yavaş yer değiştirme'},
+  en:{'exam-oled':'Exam OLED',examTip:'Controls hide after 5 seconds. Tap to show them.',classic:'Classic',exam:'Exam clock',oled:'OLED',views:'Timer view',remaining:'Time left',end:'Ends',estimate:'If started now',clock:'Exam clock',hint:'Blue shows the time remaining until the finish.',tap:'Tap for controls',exit:'Go back',idle:'Choose a duration and start',paused:'Ready / paused',running:'Countdown running',complete:'Time is up',oledHelp:'Black background · dim display · gentle movement'},
+  de:{'exam-oled':'Prüfung OLED',examTip:'Bedienung wird nach 5 Sekunden ausgeblendet. Zum Anzeigen tippen.',classic:'Klassisch',exam:'Prüfungsuhr',oled:'OLED',views:'Timeransicht',remaining:'Verbleibend',end:'Ende',estimate:'Bei Start jetzt',clock:'Prüfungsuhr',hint:'Blau zeigt die Zeit bis zum Ende.',tap:'Für Steuerung tippen',exit:'Zurück',idle:'Dauer wählen und starten',paused:'Bereit / pausiert',running:'Countdown läuft',complete:'Zeit abgelaufen',oledHelp:'Schwarzer Hintergrund · gedimmt · sanfte Bewegung'}
  };
  const L=k=>(globalThis.ProcatsLocale?.messages(words,currentLang) || words[currentLang]||words.tr)[k],el=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n;};
+ const views=['classic','exam','oled','exam-oled'];
+ const isOled=()=>mode==='oled'||mode==='exam-oled';
+ const isAnalog=()=>mode==='exam'||mode==='exam-oled';
  let mode='classic',sleepAt=Date.now()+6000,finished=false,lastRemaining=0,keyboard=false,suppressClickUntil=0;
- try{const value=appStorage.getItem('procats_timer_view_v1');if(['classic','exam','oled'].includes(value))mode=value;}catch{}
+ try{const value=appStorage.getItem('procats_timer_view_v1');if(views.includes(value))mode=value;}catch{}
  const toolbar=el('div','timer-view-toolbar'),back=el('button','timer-view-back'),tabs=el('div','timer-view-tabs');back.type='button';tabs.setAttribute('role','group');
  let expanded=false,ownedFullscreen=false;
  const full=el('button','timer-fullscreen'),fullExit=el('button','timer-full-exit');full.type=fullExit.type='button';
@@ -18,7 +21,7 @@
  full.onclick=async()=>{expanded=true;root.classList.add('timer-exam-expanded');document.body.classList.add('timer-exam-full');full.setAttribute('aria-pressed','true');if(root.requestFullscreen)try{await root.requestFullscreen();ownedFullscreen=true;}catch{}fullExit.focus({preventScroll:true});};fullExit.onclick=exitExpanded;root.append(fullExit);
  document.addEventListener('fullscreenchange',()=>{if(ownedFullscreen&&!document.fullscreenElement)exitExpanded();});
  document.addEventListener('keydown',e=>{if(expanded&&e.key==='Escape'){e.preventDefault();exitExpanded();}});
- const buttons=new Map();for(const view of ['classic','exam','oled']){const b=el('button','timer-view-tab');b.type='button';b.dataset.timerView=view;b.onclick=()=>choose(view);tabs.append(b);buttons.set(view,b);}
+ const buttons=new Map();for(const view of views){const b=el('button','timer-view-tab');b.type='button';b.dataset.timerView=view;b.onclick=()=>choose(view);tabs.append(b);buttons.set(view,b);}
  back.onclick=()=>choose('classic');toolbar.append(back,tabs,full);root.prepend(toolbar);
  const face=el('section','timer-new-face');face.hidden=true;classic.after(face);
  const clock=el('div','timer-exam-face');
@@ -51,8 +54,33 @@
  const ring=oled.querySelector('.oled-ring'),oledDigits=oled.querySelector('.oled-digits'),oledCaption=oled.querySelector('.oled-caption'),oledState=oled.querySelector('.oled-state');
  const tip=el('p','timer-oled-tip');face.append(clock,oled,tip);
  const presets=root.querySelector('.timer-presets').parentElement,controls=root.querySelector('.timer-controls');presets.classList.add('timer-duration-controls');
- function wake(){sleepAt=Date.now()+6000;root.classList.remove('timer-controls-asleep');}
- function choose(value){if(expanded&&value!=='exam')exitExpanded();mode=value;try{appStorage.setItem('procats_timer_view_v1',value);}catch{}wake();render();buttons.get(value).focus({preventScroll:true});}
+ let hideTimer,pan;
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function setControlsAsleep(asleep){
+  if(root.classList.contains('timer-controls-asleep')===asleep)return;
+  const exam=mode==='exam-oled' && root.classList.contains('active');
+  if(exam && asleep && root.contains(document.activeElement))root.focus({preventScroll:true});
+  // Move the dial smoothly between the controls and the centre of the screen.
+  const before=exam && !reducedMotion.matches && clockSvg.animate && !clock.hidden
+   ? clockSvg.getBoundingClientRect() : null;
+  pan?.cancel();
+  root.classList.toggle('timer-controls-asleep',asleep);
+  if(before){
+   const after=clockSvg.getBoundingClientRect();
+   const x=before.x+before.width/2-after.x-after.width/2;
+   const y=before.y+before.height/2-after.y-after.height/2;
+   pan=clockSvg.animate([{translate:x+'px '+y+'px'},{translate:'0px 0px'}],
+    {duration:400,easing:'ease'});
+  }
+ }
+ function wake(){
+  clearTimeout(hideTimer);
+  const delay=mode==='exam-oled'?5000:6000;
+  sleepAt=Date.now()+delay;
+  setControlsAsleep(false);
+  if(mode==='exam-oled' && root.classList.contains('active'))hideTimer=setTimeout(()=>render(),delay);
+ }
+ function choose(value){if(!buttons.has(value))return;if(expanded&&value!=='exam')exitExpanded();mode=value;try{appStorage.setItem('procats_timer_view_v1',value);}catch{}wake();render();buttons.get(value).focus({preventScroll:true});}
  function timeLabel(timestamp){return new Date(timestamp).toLocaleTimeString(currentLang,{hour:'2-digit',minute:'2-digit',hour12:false});}
  let labels='',layout='',frameTimer=null;
  let foreground = true;
@@ -100,21 +128,25 @@
   if((!active||document.hidden)&&!force)return;
   const state=window.ProcatsTimerState(),now=Date.now(),m=C.model(state,now);
   if(lastRemaining>0&&m.remaining===0&&state.duration>0)finished=true;if(m.remaining>0||state.duration===0)finished=false;lastRemaining=m.remaining;
-  setScreenAwake(mode === 'oled' && active && foreground && !document.hidden && state.running && m.remaining > 0);
+  setScreenAwake(isOled() && active && foreground && !document.hidden && state.running && m.remaining > 0);
   const layoutKey=mode+':'+active;
-  if(layout!==layoutKey){layout=layoutKey;root.dataset.timerView=mode;root.classList.toggle('timer-oled-active',mode==='oled'&&active);classic.hidden=mode!=='classic';face.hidden=mode==='classic';clock.hidden=mode!=='exam';oled.hidden=mode!=='oled';back.hidden=mode!=='oled';full.hidden=mode!=='exam';for(const [key,b]of buttons)b.setAttribute('aria-pressed',String(key===mode));}
+  if(layout!==layoutKey){layout=layoutKey;root.dataset.timerView=mode;root.classList.toggle('timer-oled-active',isOled()&&active);classic.hidden=mode!=='classic';face.hidden=mode==='classic';clock.hidden=!isAnalog();oled.hidden=mode!=='oled';back.hidden=!isOled();full.hidden=mode!=='exam';for(const [key,b]of buttons)b.setAttribute('aria-pressed',String(key===mode));}
   if(labels!==currentLang){labels=currentLang;full.textContent='⛶ '+fullWords()[0];fullExit.textContent='↙ '+fullWords()[1];full.setAttribute('aria-label',fullWords()[0]);fullExit.setAttribute('aria-label',fullWords()[1]);back.textContent='‹ '+L('exit');tabs.setAttribute('aria-label',L('views'));for(const [key,b]of buttons)b.textContent=L(key);}
   const editing=document.activeElement?.tagName==='INPUT'||keyboard;
   const focusedControls=toolbar.contains(document.activeElement)||controls.contains(document.activeElement)||presets.contains(document.activeElement);
-  const asleep=mode==='oled'&&active&&state.running&&now>=sleepAt&&!(editing&&focusedControls);
-  root.classList.toggle('timer-controls-asleep',asleep);
+  const asleep=isOled()&&active&&state.running&&m.remaining>0&&now>=sleepAt&&!(editing&&focusedControls);
+  setControlsAsleep(asleep);
   if(mode==='classic'||!active||document.hidden)return;
-  if(mode==='exam'){
+  if(isAnalog()){
+   if(mode==='exam-oled'){
+    const drift=C.examDrift(now,reducedMotion.matches);
+    clockSvg.style.transform='translate('+drift.x+'%,'+drift.y+'%) scale('+drift.scale+')';
+   }else if(clockSvg.style.transform)clockSvg.style.removeProperty('transform');
    const sentence=L('remaining')+' '+C.digits(m.remaining)+' · '+L(state.running?'end':'estimate')+' '+(m.end?timeLabel(m.end):'—');clockSvg.setAttribute('aria-label',L('clock')+' '+timeLabel(now)+'. '+sentence);
    sector.setAttribute('d',C.sector(m.sectorStart,m.span));
    for(const [part,angle]of [['hour',m.hour],['minute',m.minute],['second',m.second]])clock.querySelector('.clock-'+part).setAttribute('transform',`rotate(${angle} 160 160)`);
    const [x,y]=C.point(m.sectorStart+m.span,131),[a,b]=C.point(m.sectorStart+m.span,145);for(const [key,value]of Object.entries({x1:x,y1:y,x2:a,y2:b}))endMarker.setAttribute(key,value);endMarker.style.display=m.remaining?'':'none';
-   remaining.textContent=L('remaining')+' · '+C.digits(m.remaining);end.textContent=L(state.running?'end':'estimate')+' · '+(m.end?timeLabel(m.end):'—');hint.textContent=m.remaining?L('hint'):L(finished?'complete':'idle');
+   remaining.textContent=L('remaining')+' · '+C.digits(m.remaining);end.textContent=L(state.running?'end':'estimate')+' · '+(m.end?timeLabel(m.end):'—');hint.textContent=mode==='exam-oled'&&state.running?L('examTip'):m.remaining?L('hint'):L(finished?'complete':'idle');
   }else{
    oledDigits.textContent=C.digits(m.remaining);oledCaption.textContent=L('remaining');oledState.textContent=L(finished?'complete':state.running?'running':m.remaining?'paused':'idle');
    ring.setAttribute('stroke-dasharray',`${m.fraction*100} 100`);ring.style.visibility=m.remaining?'visible':'hidden';
@@ -123,12 +155,17 @@
   }
  }
  root.addEventListener('pointerdown',e=>{keyboard=false;if(root.classList.contains('timer-controls-asleep')){suppressClickUntil=Date.now()+600;wake();e.preventDefault();e.stopImmediatePropagation();}else wake();},true);
- root.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){suppressClickUntil=0;e.preventDefault();e.stopImmediatePropagation();}if(mode==='oled')wake();},true);root.addEventListener('focusin',wake);
- root.addEventListener('keydown',e=>{keyboard=true;wake();if(e.key==='Escape'&&mode==='oled'){e.preventDefault();choose('classic');}});
+ root.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){suppressClickUntil=0;e.preventDefault();e.stopImmediatePropagation();}if(isOled())wake();},true);root.addEventListener('focusin',e=>{if(e.target!==root)wake();});
+ root.addEventListener('keydown',e=>{
+  // Waking the dial must never also trigger a hidden pause or reset button.
+  if(mode==='exam-oled'&&root.classList.contains('timer-controls-asleep')&&['Enter',' '].includes(e.key)){
+   e.preventDefault();wake();root.focus({preventScroll:true});return;
+  }
+  keyboard=mode!=='exam-oled'||e.key==='Tab'||e.key.startsWith('Arrow');wake();if(e.key==='Escape'&&isOled()){e.preventDefault();choose('classic');}});
  let wasActive=root.classList.contains('active');
  new MutationObserver(()=>{const active=root.classList.contains('active');if(active!==wasActive){wasActive=active;wake();render(true);scheduleFrames();}}).observe(root,{attributes:true,attributeFilter:['class']});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  function scheduleFrames(){clearTimeout(frameTimer);frameTimer=null;if(!document.hidden&&root.classList.contains('active'))frameTimer=setTimeout(()=>{render();scheduleFrames();},1000);}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();render(true);scheduleFrames();});
- window.ProcatsTimerViews={render,choose,getMode:()=>mode,isOLED:()=>mode==='oled'&&root.classList.contains('active')};render(true);scheduleFrames();
+ window.ProcatsTimerViews={render,choose,getMode:()=>mode,isOLED:()=>isOled()&&root.classList.contains('active')};render(true);scheduleFrames();
 })();
